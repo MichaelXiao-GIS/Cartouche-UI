@@ -17,6 +17,8 @@ This is an **experimental release** tested on Apple silicon with QGIS 4.4.0, Qt 
 
 Keep the QGIS application style set to **Fusion**. On the tested build, the macOS widget style can hide the layer visibility checkboxes. You can still follow your Mac’s light or dark appearance.
 
+![Cartouche UI in dark mode on macOS, with the Analysis ribbon, Layers panel and Processing Toolbox around the world map](assets/analysis-dark.png)
+
 ## Using Cartouche UI
 
 The ribbon groups tools by task and follows the enabled and checked states of the original QGIS commands. QGIS handles map rendering, editing and project files.
