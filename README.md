@@ -3,6 +3,8 @@ A QGIS 4 plugin for macOS with tabbed ribbons for mapping and print layouts, int
 
 **[Download Cartouche UI 0.2.1 for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.2.1/cartouche_ui-0.2.1.zip)** · [Release notes and checksum](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.2.1) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
 
+![Cartouche UI in QGIS on macOS with the Analysis tab selected, a world map and the Processing Toolbox open](assets/analysis.png)
+
 **New in 0.2.1** — Dialog and layout title bars follow the surrounding interface more closely. Icons and selection highlights stay centred in narrow sidebars, even when Modern icons is off.
 
 ## Install on macOS
@@ -24,6 +26,8 @@ The ribbon groups tools by task and follows the enabled and checked states of th
 - **Open a print layout or report** for a separate ribbon with insert, arrange and export tools. The Atlas tab includes a page selector.
 - **Keep third-party tools accessible** from the Plugins tab. Toolbars with custom widgets can stay in the main window.
 - **Choose what changes** in **Plugins → Cartouche UI → Cartouche UI Settings…**. Adjust appearance, title bar, Locator placement, plugin toolbars, dialog styling, the icon set and the designer ribbon.
+
+![Cartouche UI ribbons for print layouts and reports, showing the Home, View, Output, Atlas and Report tabs](assets/layout-ribbons.png)
 
 ## Return to the standard interface
 
