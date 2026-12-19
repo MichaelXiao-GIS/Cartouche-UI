@@ -1,0 +1,3716 @@
+[
+ {
+  "key": "mActionPan",
+  "label": "Pan Map",
+  "size": "large",
+  "qgisIcon": "mActionPan.svg"
+ },
+ {
+  "key": "mActionZoomIn",
+  "label": "Zoom In",
+  "size": "small",
+  "qgisIcon": "mActionZoomIn.svg"
+ },
+ {
+  "key": "mActionZoomOut",
+  "label": "Zoom Out",
+  "size": "small",
+  "qgisIcon": "mActionZoomOut.svg"
+ },
+ {
+  "key": "mActionZoomFullExtent",
+  "label": "Zoom Full",
+  "size": "small",
+  "qgisIcon": "mActionZoomFullExtent.svg"
+ },
+ {
+  "key": "mActionZoomToLayers",
+  "label": "Zoom to Layer(s)",
+  "size": "small",
+  "qgisIcon": "mActionZoomToLayer.svg"
+ },
+ {
+  "key": "mActionZoomToSelected",
+  "label": "Zoom to Selection",
+  "size": "small",
+  "qgisIcon": "mActionZoomToSelected.svg"
+ },
+ {
+  "key": "mActionPanToSelected",
+  "label": "Pan Map to Selection",
+  "size": "small",
+  "qgisIcon": "mActionPanToSelected.svg"
+ },
+ {
+  "key": "mActionZoomLast",
+  "label": "Zoom Last",
+  "size": "small",
+  "qgisIcon": "mActionZoomLast.svg"
+ },
+ {
+  "key": "mActionZoomNext",
+  "label": "Zoom Next",
+  "size": "small",
+  "qgisIcon": "mActionZoomNext.svg"
+ },
+ {
+  "key": "mActionZoomActualSize",
+  "label": "Zoom to Native Resolution (100%)",
+  "size": "small",
+  "qgisIcon": "mActionZoomActual.svg"
+ },
+ {
+  "key": "mActionDataSourceManager",
+  "label": "Data Source Manager",
+  "size": "large",
+  "qgisIcon": "mActionDataSourceManager.svg"
+ },
+ {
+  "key": "addLayer",
+  "label": "Add Layer",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "newLayer",
+  "label": "New Layer",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionSelectFeatures",
+  "label": "Select",
+  "size": "large",
+  "qgisIcon": "mActionSelectRectangle.svg"
+ },
+ {
+  "key": "mActionSelectPolygon",
+  "label": "Select Features by Polygon",
+  "size": "small",
+  "qgisIcon": "mActionSelectPolygon.svg"
+ },
+ {
+  "key": "mActionSelectFreehand",
+  "label": "Select Features by Freehand",
+  "size": "small",
+  "qgisIcon": "mActionSelectFreehand.svg"
+ },
+ {
+  "key": "mActionSelectRadius",
+  "label": "Select Features by Radius",
+  "size": "small",
+  "qgisIcon": "mActionSelectRadius.svg"
+ },
+ {
+  "key": "mActionSelectByExpression",
+  "label": "Select Features by Expression",
+  "size": "small",
+  "qgisIcon": "mIconExpressionSelect.svg"
+ },
+ {
+  "key": "mActionSelectByForm",
+  "label": "Select Features by Value",
+  "size": "small",
+  "qgisIcon": "mIconFormSelect.svg"
+ },
+ {
+  "key": "mActionSelectAll",
+  "label": "Select All Features",
+  "size": "small",
+  "qgisIcon": "mActionSelectAll.svg"
+ },
+ {
+  "key": "mActionInvertSelection",
+  "label": "Invert Feature Selection",
+  "size": "small",
+  "qgisIcon": "mActionInvertSelection.svg"
+ },
+ {
+  "key": "mActionDeselectAll",
+  "label": "Deselect Features from All Layers",
+  "size": "small",
+  "qgisIcon": "mActionDeselectAll.svg"
+ },
+ {
+  "key": "mActionIdentify",
+  "label": "Identify Features",
+  "size": "large",
+  "qgisIcon": "mActionIdentify.svg"
+ },
+ {
+  "key": "mActionMeasure",
+  "label": "Measure",
+  "size": "large",
+  "qgisIcon": "mActionMeasure.svg"
+ },
+ {
+  "key": "mActionMeasureArea",
+  "label": "Measure Area",
+  "size": "small",
+  "qgisIcon": "mActionMeasureArea.svg"
+ },
+ {
+  "key": "mActionMeasureBearing",
+  "label": "Measure Bearing",
+  "size": "small",
+  "qgisIcon": "mActionMeasureBearing.svg"
+ },
+ {
+  "key": "mActionMeasureAngle",
+  "label": "Measure Angle",
+  "size": "small",
+  "qgisIcon": "mActionMeasureAngle.svg"
+ },
+ {
+  "key": "mActionOpenTable",
+  "label": "Open Attribute Table",
+  "size": "large",
+  "qgisIcon": "mActionOpenTable.svg"
+ },
+ {
+  "key": "mActionStatisticalSummary",
+  "label": "Statistical Summary",
+  "size": "small",
+  "qgisIcon": "mActionSum.svg"
+ },
+ {
+  "key": "mActionMapTips",
+  "label": "Show Map Tips",
+  "size": "small",
+  "qgisIcon": "mActionMapTips.svg"
+ },
+ {
+  "key": "mActionShowBookmarks",
+  "label": "Show Spatial Bookmarks",
+  "size": "small",
+  "qgisIcon": "mActionShowBookmarks.svg"
+ },
+ {
+  "key": "mActionNewBookmark",
+  "label": "New Spatial Bookmark",
+  "size": "large",
+  "qgisIcon": "mActionNewBookmark.svg"
+ },
+ {
+  "key": "mActionShowBookmarkManager",
+  "label": "Show Spatial Bookmark Manager",
+  "size": "small",
+  "qgisIcon": "mActionShowBookmarks.svg"
+ },
+ {
+  "key": "mActionAddOgrLayer",
+  "label": "Add Vector Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddOgrLayer.svg"
+ },
+ {
+  "key": "mActionAddRasterLayer",
+  "label": "Add Raster Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddRasterLayer.svg"
+ },
+ {
+  "key": "mActionAddDelimitedText",
+  "label": "Add Delimited Text Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddDelimitedTextLayer.svg"
+ },
+ {
+  "key": "mActionAddMeshLayer",
+  "label": "Add Mesh Layer...",
+  "size": "small",
+  "qgisIcon": "mActionAddMeshLayer.svg"
+ },
+ {
+  "key": "mActionAddPointCloudLayer",
+  "label": "Add Point Cloud Layer...",
+  "size": "small",
+  "qgisIcon": "mActionAddPointCloudLayer.svg"
+ },
+ {
+  "key": "mActionAddVirtualLayer",
+  "label": "Add/Edit Virtual Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddVirtualLayer.svg"
+ },
+ {
+  "key": "mActionAddPgLayer",
+  "label": "Add PostgreSQL Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddPostgisLayer.svg"
+ },
+ {
+  "key": "mActionAddSpatiaLiteLayer",
+  "label": "Add SpatiaLite Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddSpatiaLiteLayer.svg"
+ },
+ {
+  "key": "mActionAddMssqlLayer",
+  "label": "Add MS SQL Server Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddMssqlLayer.svg"
+ },
+ {
+  "key": "mActionAddOracleLayer",
+  "label": "Add Oracle Spatial Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddOracleLayer.svg"
+ },
+ {
+  "key": "mActionAddHanaLayer",
+  "label": "Add SAP HANA Spatial Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddHanaLayer.svg"
+ },
+ {
+  "key": "database",
+  "label": "Database",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionAddWmsLayer",
+  "label": "Add WMS/WMTS Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddWmsLayer.svg"
+ },
+ {
+  "key": "mActionAddXyzLayer",
+  "label": "Add XYZ Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddXyzLayer.svg"
+ },
+ {
+  "key": "mActionAddWfsLayer",
+  "label": "Add WFS / OGC API - Features Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddWfsLayer.svg"
+ },
+ {
+  "key": "mActionAddWcsLayer",
+  "label": "Add WCS Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddWcsLayer.svg"
+ },
+ {
+  "key": "mActionAddVectorTileLayer",
+  "label": "Add Vector Tile Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddVectorTileLayer.svg"
+ },
+ {
+  "key": "mActionAddAfsLayer",
+  "label": "Add ArcGIS REST Server Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddAfsLayer.svg"
+ },
+ {
+  "key": "mActionAddStacLayer",
+  "label": "Add Layer from STAC Catalog",
+  "size": "small",
+  "qgisIcon": "mIconStac.svg"
+ },
+ {
+  "key": "web",
+  "label": "Web",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionNewGeoPackageLayer",
+  "label": "New GeoPackage Layer",
+  "size": "large",
+  "qgisIcon": "mActionNewGeoPackageLayer.svg"
+ },
+ {
+  "key": "mActionNewVectorLayer",
+  "label": "New Shapefile Layer",
+  "size": "small",
+  "qgisIcon": "mActionNewVectorLayer.svg"
+ },
+ {
+  "key": "mActionNewMemoryLayer",
+  "label": "New Temporary Scratch Layer",
+  "size": "small",
+  "qgisIcon": "mActionCreateMemory.svg"
+ },
+ {
+  "key": "mActionNewVirtualLayer",
+  "label": "New Virtual Layer",
+  "size": "small",
+  "qgisIcon": "mActionNewVirtualLayer.svg"
+ },
+ {
+  "key": "mActionNewSpatiaLiteLayer",
+  "label": "New SpatiaLite Layer",
+  "size": "small",
+  "qgisIcon": "mActionNewSpatiaLiteLayer.svg"
+ },
+ {
+  "key": "mActionNewMeshLayer",
+  "label": "New Mesh Layer",
+  "size": "small",
+  "qgisIcon": "mActionNewMeshLayer.svg"
+ },
+ {
+  "key": "mActionLayerProperties",
+  "label": "Layer Properties",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionLayerSubsetString",
+  "label": "Filter",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionDuplicateLayer",
+  "label": "Duplicate Layer(s)",
+  "size": "small",
+  "qgisIcon": "mActionDuplicateLayer.svg"
+ },
+ {
+  "key": "mActionRemoveLayer",
+  "label": "Remove Layer/Group",
+  "size": "small",
+  "qgisIcon": "mActionRemoveLayer.svg"
+ },
+ {
+  "key": "mActionLayerSaveAs",
+  "label": "Save As",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionSetLayerCRS",
+  "label": "Set CRS of Layer(s)",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionSetProjectCRSFromLayer",
+  "label": "Set Project CRS from Layer",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionToggleEditing",
+  "label": "Toggle Editing",
+  "size": "large",
+  "qgisIcon": "mActionToggleEditing.svg"
+ },
+ {
+  "key": "mActionSaveLayerEdits",
+  "label": "Save Layer Edits",
+  "size": "large",
+  "qgisIcon": "mActionSaveAllEdits.svg"
+ },
+ {
+  "key": "mActionAllEdits",
+  "label": "Current Edits",
+  "size": "large",
+  "qgisIcon": "mActionAllEdits.svg"
+ },
+ {
+  "key": "mActionAddFeature",
+  "label": "Add Feature",
+  "size": "large",
+  "qgisIcon": "mActionCapturePolygon.svg"
+ },
+ {
+  "key": "mActionVertexTool",
+  "label": "Vertex Tool (All Layers)",
+  "size": "large",
+  "qgisIcon": "mActionVertexTool.svg"
+ },
+ {
+  "key": "mActionDigitizeWithCurve",
+  "label": "Digitize with Curve",
+  "size": "small",
+  "qgisIcon": "mActionDigitizeWithCurve.svg"
+ },
+ {
+  "key": "mActionSnappingOptions",
+  "label": "Snapping Options",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionMoveFeature",
+  "label": "Move Feature(s)",
+  "size": "small",
+  "qgisIcon": "mActionMoveFeature.svg"
+ },
+ {
+  "key": "mActionRotateFeature",
+  "label": "Rotate Feature(s)",
+  "size": "small",
+  "qgisIcon": "mActionRotateFeature.svg"
+ },
+ {
+  "key": "mActionScaleFeature",
+  "label": "Scale Feature(s)",
+  "size": "small",
+  "qgisIcon": "mActionScaleFeature.svg"
+ },
+ {
+  "key": "mActionSimplifyFeature",
+  "label": "Simplify Feature",
+  "size": "small",
+  "qgisIcon": "mActionSimplify.svg"
+ },
+ {
+  "key": "mActionReshapeFeatures",
+  "label": "Reshape Features",
+  "size": "small",
+  "qgisIcon": "mActionReshape.svg"
+ },
+ {
+  "key": "mActionOffsetCurve",
+  "label": "Offset Curve",
+  "size": "small",
+  "qgisIcon": "mActionOffsetCurve.svg"
+ },
+ {
+  "key": "mActionSplitFeatures",
+  "label": "Split Features",
+  "size": "small",
+  "qgisIcon": "mActionSplitFeatures.svg"
+ },
+ {
+  "key": "mActionMergeFeatures",
+  "label": "Merge Selected Features",
+  "size": "small",
+  "qgisIcon": "mActionMergeFeatures.svg"
+ },
+ {
+  "key": "mActionDeleteSelected",
+  "label": "Delete Selected",
+  "size": "small",
+  "qgisIcon": "mActionDeleteSelectedFeatures.svg"
+ },
+ {
+  "key": "mActionAddRing",
+  "label": "Add Ring",
+  "size": "small",
+  "qgisIcon": "mActionAddRing.svg"
+ },
+ {
+  "key": "mActionAddPart",
+  "label": "Add Part",
+  "size": "small",
+  "qgisIcon": "mActionAddPart.svg"
+ },
+ {
+  "key": "mActionFillRing",
+  "label": "Fill Ring",
+  "size": "small",
+  "qgisIcon": "mActionFillRing.svg"
+ },
+ {
+  "key": "mActionDeleteRing",
+  "label": "Delete Ring",
+  "size": "small",
+  "qgisIcon": "mActionDeleteRing.svg"
+ },
+ {
+  "key": "mActionDeletePart",
+  "label": "Delete Part",
+  "size": "small",
+  "qgisIcon": "mActionDeletePart.svg"
+ },
+ {
+  "key": "mActionReverseLine",
+  "label": "Reverse line",
+  "size": "small",
+  "qgisIcon": "mActionReverseLine.svg"
+ },
+ {
+  "key": "mActionTrimExtendFeature",
+  "label": "Trim/Extend Feature",
+  "size": "small",
+  "qgisIcon": "mActionTrimExtendFeature.svg"
+ },
+ {
+  "key": "mActionChamferFillet",
+  "label": "Add Chamfer / Fillet",
+  "size": "small",
+  "qgisIcon": "mActionChamferFillet.svg"
+ },
+ {
+  "key": "mActionSplitParts",
+  "label": "Split Parts",
+  "size": "small",
+  "qgisIcon": "mActionSplitParts.svg"
+ },
+ {
+  "key": "mActionCutFeatures",
+  "label": "Cut Features",
+  "size": "small",
+  "qgisIcon": "mActionEditCut.svg"
+ },
+ {
+  "key": "mActionCopyFeatures",
+  "label": "Copy Features",
+  "size": "small",
+  "qgisIcon": "mActionEditCopy.svg"
+ },
+ {
+  "key": "mActionPasteFeatures",
+  "label": "Paste Features",
+  "size": "small",
+  "qgisIcon": "mActionEditPaste.svg"
+ },
+ {
+  "key": "mActionOpenFieldCalc",
+  "label": "Open Field Calculator",
+  "size": "large",
+  "qgisIcon": "mActionCalculateField.svg"
+ },
+ {
+  "key": "mActionMultiEditAttributes",
+  "label": "Modify Attributes of Selected Features",
+  "size": "small",
+  "qgisIcon": "mActionMultiEdit.svg"
+ },
+ {
+  "key": "mActionMergeFeatureAttributes",
+  "label": "Merge Attributes of Selected Features",
+  "size": "small",
+  "qgisIcon": "mActionMergeFeatureAttributes.svg"
+ },
+ {
+  "key": "VertexEditor",
+  "label": "Panel: VertexEditor",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionShowProcessingToolbox",
+  "label": "Toolbox",
+  "size": "large",
+  "qgisIcon": "processingAlgorithm.svg"
+ },
+ {
+  "key": "mActionModelDesigner",
+  "label": "Model Designer",
+  "size": "large",
+  "qgisIcon": "processingModel.svg"
+ },
+ {
+  "key": "mProcessingHistoryAction",
+  "label": "History",
+  "size": "small",
+  "qgisIcon": "mIconHistory.svg"
+ },
+ {
+  "key": "ResultsViewer",
+  "label": "Panel: ResultsViewer",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionEditFeaturesInPlace",
+  "label": "Edit Features In-Place",
+  "size": "small",
+  "qgisIcon": "mActionProcessSelected.svg"
+ },
+ {
+  "key": "vector",
+  "label": "Vector",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "raster",
+  "label": "Raster",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mesh",
+  "label": "Mesh",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionShowRasterCalculator",
+  "label": "Raster Calculator",
+  "size": "small",
+  "qgisIcon": "mActionShowRasterCalculator.png"
+ },
+ {
+  "key": "mActionShowMeshCalculator",
+  "label": "Mesh Calculator",
+  "size": "small",
+  "qgisIcon": "mActionShowMeshCalculator.svg"
+ },
+ {
+  "key": "LayerStyling",
+  "label": "Panel: LayerStyling",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionStyleManager",
+  "label": "Style Manager",
+  "size": "large",
+  "qgisIcon": "mActionStyleManager.svg"
+ },
+ {
+  "key": "mActionCopyStyle",
+  "label": "Copy Style",
+  "size": "small",
+  "qgisIcon": "mActionEditCopy.svg"
+ },
+ {
+  "key": "mActionPasteStyle",
+  "label": "Paste Style",
+  "size": "small",
+  "qgisIcon": "mActionEditPaste.svg"
+ },
+ {
+  "key": "mActionLabeling",
+  "label": "Labeling",
+  "size": "large",
+  "qgisIcon": "mActionLabeling.svg"
+ },
+ {
+  "key": "mActionDiagramProperties",
+  "label": "Diagram Options",
+  "size": "small",
+  "qgisIcon": "diagram.svg"
+ },
+ {
+  "key": "mActionShowPinnedLabels",
+  "label": "Highlight Pinned Labels, Diagrams and Callouts",
+  "size": "small",
+  "qgisIcon": "mActionShowPinnedLabels.svg"
+ },
+ {
+  "key": "mActionShowUnplacedLabels",
+  "label": "Show Unplaced Labels",
+  "size": "small",
+  "qgisIcon": "mActionShowUnplacedLabel.svg"
+ },
+ {
+  "key": "mActionPinLabels",
+  "label": "Pin/Unpin Labels and Diagrams",
+  "size": "small",
+  "qgisIcon": "mActionPinLabels.svg"
+ },
+ {
+  "key": "mActionShowHideLabels",
+  "label": "Show/Hide Labels and Diagrams",
+  "size": "small",
+  "qgisIcon": "mActionShowHideLabels.svg"
+ },
+ {
+  "key": "mActionMoveLabel",
+  "label": "Move Label, Diagram or Callout",
+  "size": "small",
+  "qgisIcon": "mActionMoveLabel.svg"
+ },
+ {
+  "key": "mActionRotateLabel",
+  "label": "Rotate Label",
+  "size": "small",
+  "qgisIcon": "mActionRotateLabel.svg"
+ },
+ {
+  "key": "mActionChangeLabelProperties",
+  "label": "Change Label",
+  "size": "small",
+  "qgisIcon": "mActionChangeLabelProperties.svg"
+ },
+ {
+  "key": "mActionLocalHistogramStretch",
+  "label": "Local Histogram Stretch",
+  "size": "small",
+  "qgisIcon": "mActionLocalHistogramStretch.svg"
+ },
+ {
+  "key": "mActionFullHistogramStretch",
+  "label": "Full Histogram Stretch",
+  "size": "small",
+  "qgisIcon": "mActionFullHistogramStretch.svg"
+ },
+ {
+  "key": "mActionLocalCumulativeCutStretch",
+  "label": "Local Cumulative Cut Stretch",
+  "size": "small",
+  "qgisIcon": "mActionLocalCumulativeCutStretch.svg"
+ },
+ {
+  "key": "mActionIncreaseBrightness",
+  "label": "Increase Brightness",
+  "size": "small",
+  "qgisIcon": "mActionIncreaseBrightness.svg"
+ },
+ {
+  "key": "mActionDecreaseBrightness",
+  "label": "Decrease Brightness",
+  "size": "small",
+  "qgisIcon": "mActionDecreaseBrightness.svg"
+ },
+ {
+  "key": "mActionIncreaseContrast",
+  "label": "Increase Contrast",
+  "size": "small",
+  "qgisIcon": "mActionIncreaseContrast.svg"
+ },
+ {
+  "key": "mActionDecreaseContrast",
+  "label": "Decrease Contrast",
+  "size": "small",
+  "qgisIcon": "mActionDecreaseContrast.svg"
+ },
+ {
+  "key": "mActionIncreaseGamma",
+  "label": "Increase Gamma",
+  "size": "small",
+  "qgisIcon": "mActionIncreaseGamma.svg"
+ },
+ {
+  "key": "mActionDecreaseGamma",
+  "label": "Decrease Gamma",
+  "size": "small",
+  "qgisIcon": "mActionDecreaseGamma.svg"
+ },
+ {
+  "key": "mActionNewMapCanvas",
+  "label": "New Map View",
+  "size": "large",
+  "qgisIcon": "mActionNewMap.svg"
+ },
+ {
+  "key": "mActionNew3DMapCanvas",
+  "label": "3D Views",
+  "size": "large",
+  "qgisIcon": "mActionNew3DMap.svg"
+ },
+ {
+  "key": "mActionDraw",
+  "label": "Refresh",
+  "size": "small",
+  "qgisIcon": "mActionRefresh.svg"
+ },
+ {
+  "key": "mActionTemporalController",
+  "label": "Temporal Controller",
+  "size": "small",
+  "qgisIcon": "\n     "
+ },
+ {
+  "key": "mActionElevationController",
+  "label": "Elevation Controller",
+  "size": "small",
+  "qgisIcon": "mesh/Elevation.svg"
+ },
+ {
+  "key": "decorations",
+  "label": "Decorations",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "preview",
+  "label": "Preview",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "visibility",
+  "label": "Visibility",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "Layers",
+  "label": "Panel: Layers",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "Browser",
+  "label": "Panel: Browser",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "LayerOrder",
+  "label": "Panel: LayerOrder",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "Overview",
+  "label": "Panel: Overview",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "MessageLog",
+  "label": "Panel: MessageLog",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "AdvancedDigitizingTools",
+  "label": "Panel: AdvancedDigitizingTools",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "panels",
+  "label": "All Panels",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionToggleFullScreen",
+  "label": "Toggle Full Screen Mode",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionToggleMapOnly",
+  "label": "Toggle Map Only",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionTogglePanelsVisibility",
+  "label": "Toggle Panel Visibility",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "toolbars",
+  "label": "Toolbars",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionNewPrintLayout",
+  "label": "New Print Layout",
+  "size": "large",
+  "qgisIcon": "mActionNewLayout.svg"
+ },
+ {
+  "key": "mActionNewReport",
+  "label": "New Report",
+  "size": "large",
+  "qgisIcon": "mActionNewReport.svg"
+ },
+ {
+  "key": "mActionShowLayoutManager",
+  "label": "Layout Manager",
+  "size": "large",
+  "qgisIcon": "mActionLayoutManager.svg"
+ },
+ {
+  "key": "layouts",
+  "label": "Open Layout",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionSaveMapAsImage",
+  "label": "Export Map to Image",
+  "size": "large",
+  "qgisIcon": "mActionSaveMapAsImage.svg"
+ },
+ {
+  "key": "mActionSaveMapAsPdf",
+  "label": "Export Map to PDF",
+  "size": "large",
+  "qgisIcon": "mActionSaveAsPDF.svg"
+ },
+ {
+  "key": "mActionDxfExport",
+  "label": "Export Project to DXF",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionDwgImport",
+  "label": "Import Layers from DWG/DXF",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionManagePlugins",
+  "label": "Manage and Install Plugins",
+  "size": "large",
+  "qgisIcon": "mActionShowPluginManager.svg"
+ },
+ {
+  "key": "mActionShowPythonDialog",
+  "label": "Python Console",
+  "size": "large",
+  "qgisIcon": "mIconRunConsole.svg"
+ },
+ {
+  "key": "plugins",
+  "label": "Plugins",
+  "size": "large",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionOptions",
+  "label": "Options",
+  "size": "large",
+  "qgisIcon": "mActionOptions.svg"
+ },
+ {
+  "key": "mActionConfigureShortcuts",
+  "label": "Keyboard Shortcuts",
+  "size": "small",
+  "qgisIcon": "mActionKeyboardShortcuts.svg"
+ },
+ {
+  "key": "mActionCustomization",
+  "label": "Interface Customization",
+  "size": "small",
+  "qgisIcon": "mActionInterfaceCustomization.svg"
+ },
+ {
+  "key": "mActionCustomProjection",
+  "label": "Custom Projections",
+  "size": "small",
+  "qgisIcon": "mActionCustomProjection.svg"
+ },
+ {
+  "key": "mActionProjectProperties",
+  "label": "Properties",
+  "size": "large",
+  "qgisIcon": "mActionProjectProperties.svg"
+ },
+ {
+  "key": "mActionHelpContents",
+  "label": "Help Contents",
+  "size": "large",
+  "qgisIcon": "mActionHelpContents.svg"
+ },
+ {
+  "key": "mActionHelpAPI",
+  "label": "C++ API Documentation",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionHelpPyQgisAPI",
+  "label": "PyQGIS API Documentation",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionReportaBug",
+  "label": "Report an Issue",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionNeedSupport",
+  "label": "Need Commercial Support?",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "mActionAbout",
+  "label": "About",
+  "size": "small",
+  "qgisIcon": "mActionHelpAbout.svg"
+ },
+ {
+  "key": "mActionNewProject",
+  "label": "New",
+  "size": "small",
+  "qgisIcon": "mActionFileNew.svg"
+ },
+ {
+  "key": "mActionOpenProject",
+  "label": "Open\u2026",
+  "size": "small",
+  "qgisIcon": "mActionFileOpen.svg"
+ },
+ {
+  "key": "mActionSaveProject",
+  "label": "Save",
+  "size": "small",
+  "qgisIcon": "mActionFileSave.svg"
+ },
+ {
+  "key": "mActionUndo",
+  "label": "Undo",
+  "size": "small",
+  "qgisIcon": "mActionUndo.svg"
+ },
+ {
+  "key": "mActionRedo",
+  "label": "Redo",
+  "size": "small",
+  "qgisIcon": "mActionRedo.svg"
+ },
+ {
+  "key": "ui-search",
+  "label": "Search magnifier",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-close",
+  "label": "Close x",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-chevron-down",
+  "label": "Chevron down",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-chevron-up",
+  "label": "Chevron up",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-chevron-right",
+  "label": "Chevron right",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-more",
+  "label": "More (three dots)",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-pin",
+  "label": "Pin",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-collapse-ribbon",
+  "label": "Collapse ribbon",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-expand-ribbon",
+  "label": "Expand ribbon",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-filter",
+  "label": "Filter funnel",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-settings",
+  "label": "Gear",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-plus",
+  "label": "Plus",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-project",
+  "label": "Project / folder-with-map",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-layers",
+  "label": "Layers stack",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-browser",
+  "label": "Browser (folder tree)",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-sun",
+  "label": "Light appearance",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-moon",
+  "label": "Dark appearance",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "ui-command",
+  "label": "Command search",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "collapseAll",
+  "label": "Collapse All",
+  "size": "small",
+  "qgisIcon": "mActionCollapseTree.svg"
+ },
+ {
+  "key": "favorites",
+  "label": "Favorites",
+  "size": "small",
+  "qgisIcon": "mIconFavorites.svg"
+ },
+ {
+  "key": "folderHome",
+  "label": "Home Folder",
+  "size": "small",
+  "qgisIcon": "mIconFolderHome.svg"
+ },
+ {
+  "key": "folder",
+  "label": "Folder",
+  "size": "small",
+  "qgisIcon": "mIconFolder.svg"
+ },
+ {
+  "key": "folderLink",
+  "label": "Folder Alias",
+  "size": "small",
+  "qgisIcon": "mIconFolderLink.svg"
+ },
+ {
+  "key": "file",
+  "label": "File",
+  "size": "small",
+  "qgisIcon": "mIconFile.svg"
+ },
+ {
+  "key": "fileLink",
+  "label": "File Alias",
+  "size": "small",
+  "qgisIcon": "mIconFileLink.svg"
+ },
+ {
+  "key": "archive",
+  "label": "Archive",
+  "size": "small",
+  "qgisIcon": "mIconZip.svg"
+ },
+ {
+  "key": "projectFile",
+  "label": "Project File",
+  "size": "small",
+  "qgisIcon": "qgis_icon.svg"
+ },
+ {
+  "key": "gpkg",
+  "label": "GeoPackage",
+  "size": "small",
+  "qgisIcon": "mGeoPackage.svg"
+ },
+ {
+  "key": "dbSpatialite",
+  "label": "SpatiaLite",
+  "size": "small",
+  "qgisIcon": "mIconSpatialite.svg"
+ },
+ {
+  "key": "dbPostgres",
+  "label": "PostgreSQL",
+  "size": "small",
+  "qgisIcon": "mIconPostgis.svg"
+ },
+ {
+  "key": "dbMssql",
+  "label": "MS SQL Server",
+  "size": "small",
+  "qgisIcon": "mIconMssql.svg"
+ },
+ {
+  "key": "dbOracle",
+  "label": "Oracle",
+  "size": "small",
+  "qgisIcon": "mIconOracle.svg"
+ },
+ {
+  "key": "dbHana",
+  "label": "SAP HANA",
+  "size": "small",
+  "qgisIcon": "mIconHana.svg"
+ },
+ {
+  "key": "svcXyz",
+  "label": "XYZ Tiles",
+  "size": "small",
+  "qgisIcon": "mIconXyz.svg"
+ },
+ {
+  "key": "svcWfs",
+  "label": "WFS / OGC API Features",
+  "size": "small",
+  "qgisIcon": "mIconWfs.svg"
+ },
+ {
+  "key": "svcWcs",
+  "label": "WCS",
+  "size": "small",
+  "qgisIcon": "mIconWcs.svg"
+ },
+ {
+  "key": "layerVectorTile",
+  "label": "Vector Tiles",
+  "size": "small",
+  "qgisIcon": "mIconVectorTileLayer.svg"
+ },
+ {
+  "key": "layerTiledScene",
+  "label": "Tiled Scene",
+  "size": "small",
+  "qgisIcon": "mIconTiledScene.svg"
+ },
+ {
+  "key": "svcRestMap",
+  "label": "REST Map Service",
+  "size": "small",
+  "qgisIcon": "mIconAms.svg"
+ },
+ {
+  "key": "svcRest",
+  "label": "REST Server",
+  "size": "small",
+  "qgisIcon": "mIconEsriRest.svg"
+ },
+ {
+  "key": "svcRestFeature",
+  "label": "REST Feature Service",
+  "size": "small",
+  "qgisIcon": "mIconAfs.svg"
+ },
+ {
+  "key": "svcRestImage",
+  "label": "REST Image Service",
+  "size": "small",
+  "qgisIcon": "mIconImageServer.svg"
+ },
+ {
+  "key": "svcRestScene",
+  "label": "REST Scene Service",
+  "size": "small",
+  "qgisIcon": "mIconEsriI3s.svg"
+ },
+ {
+  "key": "svcStac",
+  "label": "STAC Catalog",
+  "size": "small",
+  "qgisIcon": "mIconStac.svg"
+ },
+ {
+  "key": "svcSensorThings",
+  "label": "SensorThings",
+  "size": "small",
+  "qgisIcon": "mIconSensorThings.svg"
+ },
+ {
+  "key": "svcCloud",
+  "label": "Cloud Storage",
+  "size": "small",
+  "qgisIcon": "mIconCloud.svg"
+ },
+ {
+  "key": "connection",
+  "label": "Connection",
+  "size": "small",
+  "qgisIcon": "mIconConnect.svg"
+ },
+ {
+  "key": "statusError",
+  "label": "Error",
+  "size": "small",
+  "qgisIcon": "mIconDelete.svg"
+ },
+ {
+  "key": "addGroup",
+  "label": "Add Group",
+  "size": "small",
+  "qgisIcon": "mActionAddGroup.svg"
+ },
+ {
+  "key": "filterExpression",
+  "label": "Filter Legend by Expression",
+  "size": "small",
+  "qgisIcon": "mIconExpressionFilter.svg"
+ },
+ {
+  "key": "expandAll",
+  "label": "Expand All",
+  "size": "small",
+  "qgisIcon": "mActionExpandTree.svg"
+ },
+ {
+  "key": "editingModified",
+  "label": "Unsaved Edits",
+  "size": "small",
+  "qgisIcon": "mIconEditableEdits.svg"
+ },
+ {
+  "key": "indicatorEmbedded",
+  "label": "Embedded Layer",
+  "size": "small",
+  "qgisIcon": "mIndicatorEmbedded.svg"
+ },
+ {
+  "key": "memory",
+  "label": "Temporary Scratch Layer",
+  "size": "small",
+  "qgisIcon": "mIndicatorMemory.svg"
+ },
+ {
+  "key": "indicatorNotes",
+  "label": "Layer Notes",
+  "size": "small",
+  "qgisIcon": "mIndicatorNotes.svg"
+ },
+ {
+  "key": "clock",
+  "label": "Temporal",
+  "size": "small",
+  "qgisIcon": "mIndicatorTemporal.svg"
+ },
+ {
+  "key": "indicatorNoCrs",
+  "label": "Unknown CRS",
+  "size": "small",
+  "qgisIcon": "mIndicatorNoCRS.svg"
+ },
+ {
+  "key": "indicatorOffline",
+  "label": "Offline Layer",
+  "size": "small",
+  "qgisIcon": "mIndicatorOffline.svg"
+ },
+ {
+  "key": "indicatorLowAccuracy",
+  "label": "Low Accuracy CRS",
+  "size": "small",
+  "qgisIcon": "mIndicatorLowAccuracy.svg"
+ },
+ {
+  "key": "statusWarning",
+  "label": "Warning",
+  "size": "small",
+  "qgisIcon": "mIndicatorBadLayer.svg"
+ },
+ {
+  "key": "lock",
+  "label": "Lock",
+  "size": "small",
+  "qgisIcon": "mIndicatorNonRemovable.svg"
+ },
+ {
+  "key": "ui-undock",
+  "label": "Undock Panel",
+  "size": "small",
+  "qgisIcon": "qt:SP_TitleBarNormalButton"
+ },
+ {
+  "key": "ui-clear",
+  "label": "Clear Text",
+  "size": "small",
+  "qgisIcon": "mIconClearText.svg"
+ },
+ {
+  "key": "layerPoint",
+  "label": "Point Layer",
+  "size": "small",
+  "qgisIcon": "mIconPointLayer.svg"
+ },
+ {
+  "key": "layerLine",
+  "label": "Line Layer",
+  "size": "small",
+  "qgisIcon": "mIconLineLayer.svg"
+ },
+ {
+  "key": "layerPolygon",
+  "label": "Polygon Layer",
+  "size": "small",
+  "qgisIcon": "mIconPolygonLayer.svg"
+ },
+ {
+  "key": "layerGeometryCollection",
+  "label": "Mixed Geometry Layer",
+  "size": "small",
+  "qgisIcon": "mIconGeometryCollectionLayer.svg"
+ },
+ {
+  "key": "layerPointCloud",
+  "label": "Point Cloud Layer",
+  "size": "small",
+  "qgisIcon": "mIconPointCloudLayer.svg"
+ },
+ {
+  "key": "layerAnnotation",
+  "label": "Annotation Layer",
+  "size": "small",
+  "qgisIcon": "mIconAnnotationLayer.svg"
+ },
+ {
+  "key": "layerGroup",
+  "label": "Layer Group",
+  "size": "small",
+  "qgisIcon": "mActionFolder.svg"
+ },
+ {
+  "key": "layerGeneric",
+  "label": "Layer",
+  "size": "small",
+  "qgisIcon": "mIconLayer.png"
+ },
+ {
+  "key": "crs",
+  "label": "Coordinate Reference System",
+  "size": "small",
+  "qgisIcon": "mIconProjectionEnabled.svg"
+ },
+ {
+  "key": "coordTracking",
+  "label": "Coordinate Tracking",
+  "size": "small",
+  "qgisIcon": "tracking.svg"
+ },
+ {
+  "key": "extents",
+  "label": "Show Extents",
+  "size": "small",
+  "qgisIcon": "extents.svg"
+ },
+ {
+  "key": "statusSuccess",
+  "label": "Success",
+  "size": "small",
+  "qgisIcon": "mIconSuccess.svg"
+ },
+ {
+  "key": "labelMask",
+  "label": "Masks",
+  "size": "small",
+  "qgisIcon": "propertyicons/labelmask.svg"
+ },
+ {
+  "key": "transparency",
+  "label": "Transparency",
+  "size": "small",
+  "qgisIcon": "propertyicons/transparency.svg"
+ },
+ {
+  "key": "histogram",
+  "label": "Histogram",
+  "size": "small",
+  "qgisIcon": "propertyicons/histogram.svg"
+ },
+ {
+  "key": "hillshade",
+  "label": "Hillshade",
+  "size": "small",
+  "qgisIcon": "mShadingRenderer.svg"
+ },
+ {
+  "key": "script",
+  "label": "Script",
+  "size": "small",
+  "qgisIcon": "processingScript.svg"
+ },
+ {
+  "key": "providerCore",
+  "label": "Built-in Algorithms",
+  "size": "small",
+  "qgisIcon": "providerQgis.svg"
+ },
+ {
+  "key": "providerGdal",
+  "label": "GDAL Algorithms",
+  "size": "small",
+  "qgisIcon": "providerGdal.svg"
+ },
+ {
+  "key": "providerGrass",
+  "label": "GRASS Algorithms",
+  "size": "small",
+  "qgisIcon": "providerGrass.svg"
+ },
+ {
+  "key": "algorithm",
+  "label": "Algorithm",
+  "size": "small",
+  "qgisIcon": "processingAlgorithm.svg"
+ },
+ {
+  "key": "ui-trash",
+  "label": "Delete",
+  "size": "small",
+  "qgisIcon": "mActionDeleteSelected.svg"
+ },
+ {
+  "key": "zoomToBookmark",
+  "label": "Zoom to Bookmark",
+  "size": "small",
+  "qgisIcon": "mActionZoomToBookmark.svg"
+ },
+ {
+  "key": "export",
+  "label": "Export",
+  "size": "small",
+  "qgisIcon": "mActionSharingExport.svg"
+ },
+ {
+  "key": "import",
+  "label": "Import",
+  "size": "small",
+  "qgisIcon": "mActionSharingImport.svg"
+ },
+ {
+  "key": "share",
+  "label": "Import/Export",
+  "size": "small",
+  "qgisIcon": "mActionSharing.svg"
+ },
+ {
+  "key": "messageLogUnread",
+  "label": "New Log Messages",
+  "size": "small",
+  "qgisIcon": "mMessageLog.svg"
+ },
+ {
+  "key": "cadConstruction",
+  "label": "Construction Mode",
+  "size": "small",
+  "qgisIcon": "cadtools/construction.svg"
+ },
+ {
+  "key": "cadParallel",
+  "label": "Parallel",
+  "size": "small",
+  "qgisIcon": "cadtools/parallel.svg"
+ },
+ {
+  "key": "cadPerpendicular",
+  "label": "Perpendicular",
+  "size": "small",
+  "qgisIcon": "cadtools/perpendicular.svg"
+ },
+ {
+  "key": "cadCircleIntersection",
+  "label": "Circles Intersection",
+  "size": "small",
+  "qgisIcon": "cadtools/circlesintersection.svg"
+ },
+ {
+  "key": "cadFloater",
+  "label": "Floater",
+  "size": "small",
+  "qgisIcon": "cadtools/floater.svg"
+ },
+ {
+  "key": "cadDelta",
+  "label": "Relative Value",
+  "size": "small",
+  "qgisIcon": "cadtools/delta.svg"
+ },
+ {
+  "key": "lockRepeat",
+  "label": "Continuous Lock",
+  "size": "small",
+  "qgisIcon": "locked_repeating.svg"
+ },
+ {
+  "key": "temporalOff",
+  "label": "Temporal Navigation Off",
+  "size": "small",
+  "qgisIcon": "mTemporalNavigationOff.svg"
+ },
+ {
+  "key": "temporalFixed",
+  "label": "Fixed Range",
+  "size": "small",
+  "qgisIcon": "mTemporalNavigationFixedRange.svg"
+ },
+ {
+  "key": "temporalAnimated",
+  "label": "Animated Navigation",
+  "size": "small",
+  "qgisIcon": "mTemporalNavigationAnimated.svg"
+ },
+ {
+  "key": "temporalMovie",
+  "label": "Movie Mode",
+  "size": "small",
+  "qgisIcon": "mTemporalNavigationMovie.svg"
+ },
+ {
+  "key": "playForward",
+  "label": "Play Forward",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/forward.svg"
+ },
+ {
+  "key": "playBackward",
+  "label": "Play Backward",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/back.svg"
+ },
+ {
+  "key": "playNext",
+  "label": "Next Frame",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/next.svg"
+ },
+ {
+  "key": "playPrevious",
+  "label": "Previous Frame",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/previous.svg"
+ },
+ {
+  "key": "playToStart",
+  "label": "Rewind to Start",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/rewindToStart.svg"
+ },
+ {
+  "key": "playToEnd",
+  "label": "Skip to End",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/skipToEnd.svg"
+ },
+ {
+  "key": "playPause",
+  "label": "Pause",
+  "size": "small",
+  "qgisIcon": "temporal_navigation/pause.svg"
+ },
+ {
+  "key": "captureLine",
+  "label": "Capture Line",
+  "size": "small",
+  "qgisIcon": "mActionCaptureLine.svg"
+ },
+ {
+  "key": "captureFromFeature",
+  "label": "Capture Curve from Feature",
+  "size": "small",
+  "qgisIcon": "mActionCaptureCurveFromFeature.svg"
+ },
+ {
+  "key": "ui-chevron-left",
+  "label": "Chevron Left",
+  "size": "small",
+  "qgisIcon": "mActionArrowLeft.svg"
+ },
+ {
+  "key": "clear",
+  "label": "Clear",
+  "size": "small",
+  "qgisIcon": "console/iconClearConsole.svg"
+ },
+ {
+  "key": "zoomXAxis",
+  "label": "Zoom X Axis",
+  "size": "small",
+  "qgisIcon": "mActionZoomInXAxis.svg"
+ },
+ {
+  "key": "saveAs",
+  "label": "Save As",
+  "size": "small",
+  "qgisIcon": "mActionFileSaveAs.svg"
+ },
+ {
+  "key": "expandNew",
+  "label": "Expand New Results",
+  "size": "small",
+  "qgisIcon": "mActionExpandNewTree.svg"
+ },
+ {
+  "key": "formView",
+  "label": "Form View",
+  "size": "small",
+  "qgisIcon": "mActionFormView.svg"
+ },
+ {
+  "key": "print",
+  "label": "Print",
+  "size": "small",
+  "qgisIcon": "mActionFilePrint.svg"
+ },
+ {
+  "key": "identifyRect",
+  "label": "Identify by Rectangle",
+  "size": "small",
+  "qgisIcon": "mActionIdentifyByRectangle.svg"
+ },
+ {
+  "key": "identifyHover",
+  "label": "Identify on Mouse Over",
+  "size": "small",
+  "qgisIcon": "mActionIdentifyByMouseOver.svg"
+ },
+ {
+  "key": "identifyPolygon",
+  "label": "Identify by Polygon",
+  "size": "small",
+  "qgisIcon": "mActionIdentifyByPolygon.svg"
+ },
+ {
+  "key": "identifyFreehand",
+  "label": "Identify by Freehand",
+  "size": "small",
+  "qgisIcon": "mActionIdentifyByFreehand.svg"
+ },
+ {
+  "key": "identifyRadius",
+  "label": "Identify by Radius",
+  "size": "small",
+  "qgisIcon": "mActionIdentifyByRadius.svg"
+ },
+ {
+  "key": "featureAction",
+  "label": "Run Feature Action",
+  "size": "small",
+  "qgisIcon": "mAction.svg"
+ },
+ {
+  "key": "addGeoPackage",
+  "label": "Add GeoPackage Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddGeoPackageLayer.svg"
+ },
+ {
+  "key": "addGpx",
+  "label": "Add GPX Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddGpsLayer.svg"
+ },
+ {
+  "key": "addTiledScene",
+  "label": "Add Scene Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddTiledSceneLayer.svg"
+ },
+ {
+  "key": "addSensorThings",
+  "label": "Add SensorThings Layer",
+  "size": "small",
+  "qgisIcon": "mActionAddSensorThingsLayer.svg"
+ },
+ {
+  "key": "rowAdd",
+  "label": "Add Feature (Table Row)",
+  "size": "small",
+  "qgisIcon": "mActionNewTableRow.svg"
+ },
+ {
+  "key": "deselectLayer",
+  "label": "Deselect Layer Features",
+  "size": "small",
+  "qgisIcon": "mActionDeselectActiveLayer.svg"
+ },
+ {
+  "key": "selectedToTop",
+  "label": "Move Selection to Top",
+  "size": "small",
+  "qgisIcon": "mActionSelectedToTop.svg"
+ },
+ {
+  "key": "fieldDelete",
+  "label": "Delete Field",
+  "size": "small",
+  "qgisIcon": "mActionDeleteAttribute.svg"
+ },
+ {
+  "key": "fieldAdd",
+  "label": "New Field",
+  "size": "small",
+  "qgisIcon": "mActionNewAttribute.svg"
+ },
+ {
+  "key": "conditionalFormat",
+  "label": "Conditional Formatting",
+  "size": "small",
+  "qgisIcon": "mActionConditionalFormatting.svg"
+ },
+ {
+  "key": "columns",
+  "label": "Organize Columns",
+  "size": "small",
+  "qgisIcon": "mActionEditTable.svg"
+ },
+ {
+  "key": "tableSelected",
+  "label": "Show Selected Features",
+  "size": "small",
+  "qgisIcon": "mActionOpenTableSelected.svg"
+ },
+ {
+  "key": "tableVisible",
+  "label": "Show Features Visible on Map",
+  "size": "small",
+  "qgisIcon": "mActionOpenTableVisible.svg"
+ },
+ {
+  "key": "tableInvalid",
+  "label": "Show Features Failing Constraints",
+  "size": "small",
+  "qgisIcon": "mActionOpenTableInvalid.svg"
+ },
+ {
+  "key": "tableEdited",
+  "label": "Show Edited and New Features",
+  "size": "small",
+  "qgisIcon": "mActionOpenTableEdited.svg"
+ },
+ {
+  "key": "first",
+  "label": "First Feature",
+  "size": "small",
+  "qgisIcon": "mActionDoubleArrowLeft.svg"
+ },
+ {
+  "key": "last",
+  "label": "Last Feature",
+  "size": "small",
+  "qgisIcon": "mActionDoubleArrowRight.svg"
+ },
+ {
+  "key": "highlight",
+  "label": "Highlight Feature",
+  "size": "small",
+  "qgisIcon": "mActionHighlightFeature.svg"
+ },
+ {
+  "key": "sortAsc",
+  "label": "Sort Ascending",
+  "size": "small",
+  "qgisIcon": "sort.svg"
+ },
+ {
+  "key": "sortDesc",
+  "label": "Sort Descending",
+  "size": "small",
+  "qgisIcon": "sort-reverse.svg"
+ },
+ {
+  "key": "expressionPreview",
+  "label": "Expression Preview",
+  "size": "small",
+  "qgisIcon": "mIconExpressionPreview.svg"
+ },
+ {
+  "key": "labelRules",
+  "label": "Rule-Based Labels",
+  "size": "small",
+  "qgisIcon": "labelingRuleBased.svg"
+ },
+ {
+  "key": "tableNew",
+  "label": "Create Attribute Table",
+  "size": "small",
+  "qgisIcon": "mActionCreateTable.svg"
+ },
+ {
+  "key": "tableLoad",
+  "label": "Load Attribute Table",
+  "size": "small",
+  "qgisIcon": "mActionAddTable.svg"
+ },
+ {
+  "key": "sql",
+  "label": "Execute SQL",
+  "size": "small",
+  "qgisIcon": "dbmanager.svg"
+ },
+ {
+  "key": "visibilityToggle",
+  "label": "Toggle Visibility",
+  "size": "small",
+  "qgisIcon": "mActionToggleAllLayers.svg"
+ },
+ {
+  "key": "visibilityOff",
+  "label": "Hide Layers",
+  "size": "small",
+  "qgisIcon": "mActionHideAllLayers.svg"
+ },
+ {
+  "key": "folderNew",
+  "label": "New Folder",
+  "size": "small",
+  "qgisIcon": "mActionNewFolder.svg"
+ },
+ {
+  "key": "fileGdbNew",
+  "label": "New File Geodatabase",
+  "size": "small",
+  "qgisIcon": "mActionNewFileGeodatabase.svg"
+ },
+ {
+  "key": "fields",
+  "label": "Fields",
+  "size": "small",
+  "qgisIcon": "mSourceFields.svg"
+ },
+ {
+  "key": "fieldDomain",
+  "label": "Field Domain",
+  "size": "small",
+  "qgisIcon": "field_indicators/mIndicatorFieldDomain.svg"
+ },
+ {
+  "key": "relations",
+  "label": "Relations",
+  "size": "small",
+  "qgisIcon": "mIconBrowserRelations.svg"
+ },
+ {
+  "key": "layoutTemplateFile",
+  "label": "Layout Template",
+  "size": "small",
+  "qgisIcon": "mIconQptFile.svg"
+ },
+ {
+  "key": "delimitedText",
+  "label": "Delimited Text",
+  "size": "small",
+  "qgisIcon": "mIconDelimitedText.svg"
+ },
+ {
+  "key": "gps",
+  "label": "GPS",
+  "size": "small",
+  "qgisIcon": "mIconGpx.svg"
+ },
+ {
+  "key": "virtualLayer",
+  "label": "Virtual Layer",
+  "size": "small",
+  "qgisIcon": "mIconVirtualLayer.svg"
+ },
+ {
+  "key": "rasterTemporal",
+  "label": "Temporal Raster",
+  "size": "small",
+  "qgisIcon": "mIconTemporalRaster.svg"
+ },
+ {
+  "key": "rasterVector",
+  "label": "Raster and Vector",
+  "size": "small",
+  "qgisIcon": "mIconRasterVector.svg"
+ },
+ {
+  "key": "user",
+  "label": "User",
+  "size": "small",
+  "qgisIcon": "mIconDbOwner.png"
+ },
+ {
+  "key": "tools",
+  "label": "System",
+  "size": "small",
+  "qgisIcon": "propertyicons/system.svg"
+ },
+ {
+  "key": "join",
+  "label": "Joins",
+  "size": "small",
+  "qgisIcon": "propertyicons/join.svg"
+ },
+ {
+  "key": "auxStorage",
+  "label": "Auxiliary Storage",
+  "size": "small",
+  "qgisIcon": "mIconAuxiliaryStorage.svg"
+ },
+ {
+  "key": "rendering",
+  "label": "Rendering",
+  "size": "small",
+  "qgisIcon": "propertyicons/rendering.svg"
+ },
+ {
+  "key": "expression",
+  "label": "Expression",
+  "size": "small",
+  "qgisIcon": "mIconExpression.svg"
+ },
+ {
+  "key": "metadataEdit",
+  "label": "Metadata",
+  "size": "small",
+  "qgisIcon": "propertyicons/editmetadata.svg"
+ },
+ {
+  "key": "dependencies",
+  "label": "Dependencies",
+  "size": "small",
+  "qgisIcon": "dependencies.svg"
+ },
+ {
+  "key": "legend",
+  "label": "Legend",
+  "size": "small",
+  "qgisIcon": "legend.svg"
+ },
+ {
+  "key": "network",
+  "label": "Network",
+  "size": "small",
+  "qgisIcon": "propertyicons/network_and_proxy.svg"
+ },
+ {
+  "key": "pyramids",
+  "label": "Pyramids",
+  "size": "small",
+  "qgisIcon": "propertyicons/pyramids.svg"
+ },
+ {
+  "key": "general",
+  "label": "General",
+  "size": "small",
+  "qgisIcon": "propertyicons/general.svg"
+ },
+ {
+  "key": "canvas",
+  "label": "Canvas & Legend",
+  "size": "small",
+  "qgisIcon": "propertyicons/overlay.svg"
+ },
+ {
+  "key": "transform",
+  "label": "Coordinate Transforms",
+  "size": "small",
+  "qgisIcon": "transformation.svg"
+ },
+ {
+  "key": "colors",
+  "label": "Colors",
+  "size": "small",
+  "qgisIcon": "propertyicons/colors.svg"
+ },
+ {
+  "key": "mapTools",
+  "label": "Map Tools",
+  "size": "small",
+  "qgisIcon": "propertyicons/map_tools.svg"
+ },
+ {
+  "key": "gpu",
+  "label": "Acceleration",
+  "size": "small",
+  "qgisIcon": "mIconGPU.svg"
+ },
+ {
+  "key": "codeEditor",
+  "label": "Code Editor",
+  "size": "small",
+  "qgisIcon": "mIconCodeEditor.svg"
+ },
+ {
+  "key": "fonts",
+  "label": "Fonts",
+  "size": "small",
+  "qgisIcon": "mIconFonts.svg"
+ },
+ {
+  "key": "rendererSingle",
+  "label": "Single Symbol",
+  "size": "small",
+  "qgisIcon": "rendererSingleSymbol.svg"
+ },
+ {
+  "key": "rendererCategorized",
+  "label": "Categorized",
+  "size": "small",
+  "qgisIcon": "rendererCategorizedSymbol.svg"
+ },
+ {
+  "key": "rendererGraduated",
+  "label": "Graduated",
+  "size": "small",
+  "qgisIcon": "rendererGraduatedSymbol.svg"
+ },
+ {
+  "key": "rendererRuleBased",
+  "label": "Rule-Based",
+  "size": "small",
+  "qgisIcon": "rendererRuleBasedSymbol.svg"
+ },
+ {
+  "key": "rendererDisplacement",
+  "label": "Point Displacement",
+  "size": "small",
+  "qgisIcon": "rendererPointDisplacementSymbol.svg"
+ },
+ {
+  "key": "rendererCluster",
+  "label": "Point Cluster",
+  "size": "small",
+  "qgisIcon": "rendererPointClusterSymbol.svg"
+ },
+ {
+  "key": "rendererInverted",
+  "label": "Inverted Polygons",
+  "size": "small",
+  "qgisIcon": "rendererInvertedSymbol.svg"
+ },
+ {
+  "key": "rendererMerged",
+  "label": "Merged Features",
+  "size": "small",
+  "qgisIcon": "rendererMergedFeatures.svg"
+ },
+ {
+  "key": "rendererHeatmap",
+  "label": "Heatmap",
+  "size": "small",
+  "qgisIcon": "rendererHeatmapSymbol.svg"
+ },
+ {
+  "key": "renderer25d",
+  "label": "2.5 D",
+  "size": "small",
+  "qgisIcon": "renderer25dSymbol.svg"
+ },
+ {
+  "key": "rendererNull",
+  "label": "No Symbols",
+  "size": "small",
+  "qgisIcon": "rendererNullSymbol.svg"
+ },
+ {
+  "key": "labelingNone",
+  "label": "No Labels",
+  "size": "small",
+  "qgisIcon": "labelingNone.svg"
+ },
+ {
+  "key": "labelingObstacle",
+  "label": "Blocking",
+  "size": "small",
+  "qgisIcon": "labelingObstacle.svg"
+ },
+ {
+  "key": "labelPlacement",
+  "label": "Placement Settings",
+  "size": "small",
+  "qgisIcon": "mIconAutoPlacementSettings.svg"
+ },
+ {
+  "key": "ui-minus",
+  "label": "Minus",
+  "size": "small",
+  "qgisIcon": "symbologyRemove.svg"
+ },
+ {
+  "key": "meshContours",
+  "label": "Contours",
+  "size": "small",
+  "qgisIcon": "propertyicons/meshcontours.svg"
+ },
+ {
+  "key": "meshVectors",
+  "label": "Vectors",
+  "size": "small",
+  "qgisIcon": "propertyicons/meshvectors.svg"
+ },
+ {
+  "key": "meshAveraging",
+  "label": "Stacked Mesh Averaging",
+  "size": "small",
+  "qgisIcon": "propertyicons/meshaveraging.svg"
+ },
+ {
+  "key": "rotateSymbols",
+  "label": "Rotate Point Symbols",
+  "size": "small",
+  "qgisIcon": "mActionRotatePointSymbols.svg"
+ },
+ {
+  "key": "offsetSymbol",
+  "label": "Offset Point Symbols",
+  "size": "small",
+  "qgisIcon": "mActionOffsetPointSymbols.svg"
+ },
+ {
+  "key": "annotationForm",
+  "label": "Form Annotation",
+  "size": "small",
+  "qgisIcon": "mActionFormAnnotation.svg"
+ },
+ {
+  "key": "overviewAddAll",
+  "label": "Show All in Overview",
+  "size": "small",
+  "qgisIcon": "mActionAddAllToOverview.svg"
+ },
+ {
+  "key": "overviewRemoveAll",
+  "label": "Hide All from Overview",
+  "size": "small",
+  "qgisIcon": "mActionRemoveAllFromOverview.svg"
+ },
+ {
+  "key": "sponsors",
+  "label": "Sustaining Members",
+  "size": "small",
+  "qgisIcon": "mActionHelpSponsors.png"
+ },
+ {
+  "key": "decoTitle",
+  "label": "Title Label",
+  "size": "small",
+  "qgisIcon": "title_label.svg"
+ },
+ {
+  "key": "decoCopyright",
+  "label": "Copyright Label",
+  "size": "small",
+  "qgisIcon": "copyright_label.svg"
+ },
+ {
+  "key": "image",
+  "label": "Image",
+  "size": "small",
+  "qgisIcon": "mActionAddImage.svg"
+ },
+ {
+  "key": "northArrow",
+  "label": "North Arrow",
+  "size": "small",
+  "qgisIcon": "north_arrow.svg"
+ },
+ {
+  "key": "scaleBar",
+  "label": "Scale Bar",
+  "size": "small",
+  "qgisIcon": "mActionScaleBar.svg"
+ },
+ {
+  "key": "decoGrid",
+  "label": "Grid",
+  "size": "small",
+  "qgisIcon": "grid.svg"
+ },
+ {
+  "key": "fullCumulativeCut",
+  "label": "Full Cumulative Cut Stretch",
+  "size": "small",
+  "qgisIcon": "mActionFullCumulativeCutStretch.svg"
+ },
+ {
+  "key": "annotationHtml",
+  "label": "HTML Annotation",
+  "size": "small",
+  "qgisIcon": "mActionHtmlAnnotation.svg"
+ },
+ {
+  "key": "rollbackAllEdits",
+  "label": "Roll Back All Edits",
+  "size": "small",
+  "qgisIcon": "mActionRollbackAllEdits.svg"
+ },
+ {
+  "key": "cancelAllEdits",
+  "label": "Cancel All Edits",
+  "size": "small",
+  "qgisIcon": "mActionCancelAllEdits.svg"
+ },
+ {
+  "key": "rollbackEdits",
+  "label": "Roll Back Edits",
+  "size": "small",
+  "qgisIcon": "mActionRollbackEdits.svg"
+ },
+ {
+  "key": "cancelEdits",
+  "label": "Cancel Edits",
+  "size": "small",
+  "qgisIcon": "mActionCancelEdits.svg"
+ },
+ {
+  "key": "visibilityInvert",
+  "label": "Hide Deselected Layers",
+  "size": "small",
+  "qgisIcon": "mActionHideDeselectedLayers.svg"
+ },
+ {
+  "key": "moveFeatureCopy",
+  "label": "Copy and Move Features",
+  "size": "small",
+  "qgisIcon": "mActionMoveFeatureCopyPoint.svg"
+ },
+ {
+  "key": "layoutMap",
+  "label": "Layout Extents",
+  "size": "small",
+  "qgisIcon": "mActionAddMap.svg"
+ },
+ {
+  "key": "georeferencer",
+  "label": "Georeferencer",
+  "size": "small",
+  "qgisIcon": "georeferencer/mGeorefRun.svg"
+ },
+ {
+  "key": "streamDigitize",
+  "label": "Stream Digitizing",
+  "size": "small",
+  "qgisIcon": "mActionStreamingDigitize.svg"
+ },
+ {
+  "key": "newGpx",
+  "label": "New GPX Layer",
+  "size": "small",
+  "qgisIcon": "mActionNewGpx.svg"
+ },
+ {
+  "key": "annotationLayerNew",
+  "label": "New Annotation Layer",
+  "size": "small",
+  "qgisIcon": "mActionCreateAnnotationLayer.svg"
+ },
+ {
+  "key": "digitizeSegment",
+  "label": "Digitize with Segment",
+  "size": "small",
+  "qgisIcon": "mActionDigitizeWithSegment.svg"
+ },
+ {
+  "key": "digitizeShape",
+  "label": "Digitize Shape",
+  "size": "small",
+  "qgisIcon": "mActionDigitizeShape.svg"
+ },
+ {
+  "key": "digitizeBezier",
+  "label": "Digitize with Bezier Curve",
+  "size": "small",
+  "qgisIcon": "mActionDigitizeWithBezier.svg"
+ },
+ {
+  "key": "digitizeNurbs",
+  "label": "Digitize with NURBS Curve",
+  "size": "small",
+  "qgisIcon": "mActionDigitizeWithNURBS.svg"
+ },
+ {
+  "key": "elevationProfile",
+  "label": "New Elevation Profile",
+  "size": "small",
+  "qgisIcon": "mActionNewElevationProfile.svg"
+ },
+ {
+  "key": "globe3d",
+  "label": "New 3D Globe View",
+  "size": "small",
+  "qgisIcon": "mActionNew3DMapGlobe.svg"
+ },
+ {
+  "key": "sqlHistory",
+  "label": "Query History",
+  "size": "small",
+  "qgisIcon": "mIconQueryHistory.svg"
+ },
+ {
+  "key": "featureArray",
+  "label": "Copy Features in an Array",
+  "size": "small",
+  "qgisIcon": "mActionFeatureArrayPoint.svg"
+ },
+ {
+  "key": "vertexToolLayer",
+  "label": "Vertex Tool (Current Layer)",
+  "size": "small",
+  "qgisIcon": "mActionVertexToolActiveLayer.svg"
+ },
+ {
+  "key": "newFromTemplate",
+  "label": "New from Template",
+  "size": "small",
+  "qgisIcon": "mActionFileNewFromTemplate.svg"
+ },
+ {
+  "key": "shapes",
+  "label": "Basic Shapes",
+  "size": "small",
+  "qgisIcon": "mActionAddBasicShape.svg"
+ },
+ {
+  "key": "duplicateFeature",
+  "label": "Duplicate Feature",
+  "size": "small",
+  "qgisIcon": "mActionDuplicateFeature.svg"
+ },
+ {
+  "key": "duplicateFeatureDigitize",
+  "label": "Duplicate and Digitize Feature",
+  "size": "small",
+  "qgisIcon": "mActionDuplicateFeatureDigitized.svg"
+ },
+ {
+  "key": "atlas",
+  "label": "Set as Atlas Feature",
+  "size": "small",
+  "qgisIcon": "mIconAtlas.svg"
+ },
+ {
+  "key": "capturePoint",
+  "label": "Add Point Feature",
+  "size": "small",
+  "qgisIcon": "mActionCapturePoint.svg"
+ },
+ {
+  "key": "circle2Points",
+  "label": "Circle from 2 Points",
+  "size": "small",
+  "qgisIcon": "mActionCircle2Points.svg"
+ },
+ {
+  "key": "circle3Points",
+  "label": "Circle from 3 Points",
+  "size": "small",
+  "qgisIcon": "mActionCircle3Points.svg"
+ },
+ {
+  "key": "circleCenterPoint",
+  "label": "Circle from Center and a Point",
+  "size": "small",
+  "qgisIcon": "mActionCircleCenterPoint.svg"
+ },
+ {
+  "key": "circle2TangentsPoint",
+  "label": "Circle from 2 Tangents and a Point",
+  "size": "small",
+  "qgisIcon": "mActionCircle2TangentsPoint.svg"
+ },
+ {
+  "key": "circle3Tangents",
+  "label": "Circle from 3 Tangents",
+  "size": "small",
+  "qgisIcon": "mActionCircle3Tangents.svg"
+ },
+ {
+  "key": "circularStringRadius",
+  "label": "Circular String by Radius",
+  "size": "small",
+  "qgisIcon": "mActionCircularStringRadius.svg"
+ },
+ {
+  "key": "ellipseCenter2Points",
+  "label": "Ellipse from Center and 2 Points",
+  "size": "small",
+  "qgisIcon": "mActionEllipseCenter2Points.svg"
+ },
+ {
+  "key": "ellipseCenterPoint",
+  "label": "Ellipse from Center and a Point",
+  "size": "small",
+  "qgisIcon": "mActionEllipseCenterPoint.svg"
+ },
+ {
+  "key": "ellipseExtent",
+  "label": "Ellipse from Extent",
+  "size": "small",
+  "qgisIcon": "mActionEllipseExtent.svg"
+ },
+ {
+  "key": "ellipseFoci",
+  "label": "Ellipse from Foci",
+  "size": "small",
+  "qgisIcon": "mActionEllipseFoci.svg"
+ },
+ {
+  "key": "rectangle3PointsDistance",
+  "label": "Rectangle from 3 Points (Distance)",
+  "size": "small",
+  "qgisIcon": "mActionRectangle3PointsDistance.svg"
+ },
+ {
+  "key": "rectangle3PointsProjected",
+  "label": "Rectangle from 3 Points (Projected)",
+  "size": "small",
+  "qgisIcon": "mActionRectangle3PointsProjected.svg"
+ },
+ {
+  "key": "rectangleCenter",
+  "label": "Rectangle from Center and a Point",
+  "size": "small",
+  "qgisIcon": "mActionRectangleCenter.svg"
+ },
+ {
+  "key": "rectangleExtent",
+  "label": "Rectangle from Extent",
+  "size": "small",
+  "qgisIcon": "mActionRectangleExtent.svg"
+ },
+ {
+  "key": "regularPolygon2Points",
+  "label": "Regular Polygon from 2 Points",
+  "size": "small",
+  "qgisIcon": "mActionRegularPolygon2Points.svg"
+ },
+ {
+  "key": "regularPolygonCenterCorner",
+  "label": "Regular Polygon from Center and a Corner",
+  "size": "small",
+  "qgisIcon": "mActionRegularPolygonCenterCorner.svg"
+ },
+ {
+  "key": "regularPolygonCenterPoint",
+  "label": "Regular Polygon from Center and a Point",
+  "size": "small",
+  "qgisIcon": "mActionRegularPolygonCenterPoint.svg"
+ },
+ {
+  "key": "meshDigitize",
+  "label": "Digitize Mesh Elements",
+  "size": "small",
+  "qgisIcon": "mActionMeshDigitizing.svg"
+ },
+ {
+  "key": "meshForceByLines",
+  "label": "Force by Selected Geometries",
+  "size": "small",
+  "qgisIcon": "mActionMeshEditForceByVectorLines.svg"
+ },
+ {
+  "key": "meshReindex",
+  "label": "Reindex Faces and Vertices",
+  "size": "small",
+  "qgisIcon": "mActionMeshReindex.svg"
+ },
+ {
+  "key": "meshSelectAll",
+  "label": "Select All Mesh Elements",
+  "size": "small",
+  "qgisIcon": "mActionMeshSelectAll.svg"
+ },
+ {
+  "key": "meshSelectExpression",
+  "label": "Select Mesh Elements by Expression",
+  "size": "small",
+  "qgisIcon": "mActionMeshSelectExpression.svg"
+ },
+ {
+  "key": "meshSelectIsolated",
+  "label": "Select Isolated Vertices",
+  "size": "small",
+  "qgisIcon": "mActionMeshSelectIsolatedVertices.svg"
+ },
+ {
+  "key": "meshSelectPolygon",
+  "label": "Select Mesh Elements by Polygon",
+  "size": "small",
+  "qgisIcon": "mActionMeshSelectPolygon.svg"
+ },
+ {
+  "key": "meshTransformExpression",
+  "label": "Transform Vertices by Expression",
+  "size": "small",
+  "qgisIcon": "mActionMeshTransformByExpression.svg"
+ },
+ {
+  "key": "annotationText",
+  "label": "Text Annotation",
+  "size": "small",
+  "qgisIcon": "mActionText.svg"
+ },
+ {
+  "key": "annotationTextAlongLine",
+  "label": "Text Along Line Annotation",
+  "size": "small",
+  "qgisIcon": "mActionTextAlongLine.svg"
+ },
+ {
+  "key": "annotationTextInRect",
+  "label": "Text in Rectangle Annotation",
+  "size": "small",
+  "qgisIcon": "mActionTextInsideRect.svg"
+ },
+ {
+  "key": "annotationMarker",
+  "label": "Marker Annotation",
+  "size": "small",
+  "qgisIcon": "mActionAddMarker.svg"
+ },
+ {
+  "key": "annotationPolygon",
+  "label": "Polygon Annotation",
+  "size": "small",
+  "qgisIcon": "mActionAddPolygon.svg"
+ },
+ {
+  "key": "annotationLine",
+  "label": "Line Annotation",
+  "size": "small",
+  "qgisIcon": "mActionAddPolyline.svg"
+ },
+ {
+  "key": "annotationRectangle",
+  "label": "Rectangle Annotation",
+  "size": "small",
+  "qgisIcon": "mActionAddBasicRectangle.svg"
+ },
+ {
+  "key": "play",
+  "label": "Play",
+  "size": "small",
+  "qgisIcon": "mActionPlay.svg"
+ },
+ {
+  "key": "stop",
+  "label": "Stop",
+  "size": "small",
+  "qgisIcon": "mActionStop.svg"
+ },
+ {
+  "key": "record",
+  "label": "Record",
+  "size": "small",
+  "qgisIcon": "mActionRecord.svg"
+ },
+ {
+  "key": "stopwatch",
+  "label": "Stopwatch",
+  "size": "small",
+  "qgisIcon": "mIconStopwatch.svg"
+ },
+ {
+  "key": "reload",
+  "label": "Reload",
+  "size": "small",
+  "qgisIcon": "mActionReload.svg"
+ },
+ {
+  "key": "meshElevation",
+  "label": "Elevation Controller",
+  "size": "small",
+  "qgisIcon": "mesh/Elevation.svg"
+ },
+ {
+  "key": "arrowUp",
+  "label": "Move Up",
+  "size": "small",
+  "qgisIcon": "mActionArrowUp.svg"
+ },
+ {
+  "key": "arrowDown",
+  "label": "Move Down",
+  "size": "small",
+  "qgisIcon": "mActionArrowDown.svg"
+ },
+ {
+  "key": "arrowLeft",
+  "label": "Move Left",
+  "size": "small",
+  "qgisIcon": "mActionArrowLeft.svg"
+ },
+ {
+  "key": "arrowRight",
+  "label": "Move Right",
+  "size": "small",
+  "qgisIcon": "mActionArrowRight.svg"
+ },
+ {
+  "key": "duplicate",
+  "label": "Duplicate",
+  "size": "small",
+  "qgisIcon": "mActionDuplicateLayout.svg"
+ },
+ {
+  "key": "iconView",
+  "label": "Icon View",
+  "size": "small",
+  "qgisIcon": "mActionIconView.svg"
+ },
+ {
+  "key": "mapIdentification",
+  "label": "From Map Canvas",
+  "size": "small",
+  "qgisIcon": "mActionMapIdentification.svg"
+ },
+ {
+  "key": "setProjection",
+  "label": "Select CRS",
+  "size": "small",
+  "qgisIcon": "mActionSetProjection.svg"
+ },
+ {
+  "key": "dockify",
+  "label": "Dock Window",
+  "size": "small",
+  "qgisIcon": "mDockify.svg"
+ },
+ {
+  "key": "certificateTrusted",
+  "label": "Trusted Certificate",
+  "size": "small",
+  "qgisIcon": "mIconCertificateTrusted.svg"
+ },
+ {
+  "key": "groupCollapse",
+  "label": "Collapse Group",
+  "size": "small",
+  "qgisIcon": "mIconCollapse.svg"
+ },
+ {
+  "key": "groupExpand",
+  "label": "Expand Group",
+  "size": "small",
+  "qgisIcon": "mIconExpand.svg"
+ },
+ {
+  "key": "colorLocked",
+  "label": "Color Locked",
+  "size": "small",
+  "qgisIcon": "mIconColorLocked.svg"
+ },
+ {
+  "key": "colorUnlocked",
+  "label": "Color Unlocked",
+  "size": "small",
+  "qgisIcon": "mIconColorUnlocked.svg"
+ },
+ {
+  "key": "selectLocked",
+  "label": "Selection Locked",
+  "size": "small",
+  "qgisIcon": "mIconSelectLocked.svg"
+ },
+ {
+  "key": "selectUnlocked",
+  "label": "Selection Unlocked",
+  "size": "small",
+  "qgisIcon": "mIconSelectUnlocked.svg"
+ },
+ {
+  "key": "locked",
+  "label": "Locked",
+  "size": "small",
+  "qgisIcon": "locked.svg"
+ },
+ {
+  "key": "unlocked",
+  "label": "Unlocked",
+  "size": "small",
+  "qgisIcon": "unlocked.svg"
+ },
+ {
+  "key": "menuMore",
+  "label": "Menu",
+  "size": "small",
+  "qgisIcon": "mIconHamburgerMenu.svg"
+ },
+ {
+  "key": "iterate",
+  "label": "Iterate Over Features",
+  "size": "small",
+  "qgisIcon": "mIconIterate.svg"
+ },
+ {
+  "key": "paintEffects",
+  "label": "Draw Effects",
+  "size": "small",
+  "qgisIcon": "mIconPaintEffects.svg"
+ },
+ {
+  "key": "properties",
+  "label": "Properties",
+  "size": "small",
+  "qgisIcon": "mIconProperties.svg"
+ },
+ {
+  "key": "toggleAliases",
+  "label": "Toggle Field Aliases",
+  "size": "small",
+  "qgisIcon": "mToggleAliases.svg"
+ },
+ {
+  "key": "symbologyEdit",
+  "label": "Edit Symbol",
+  "size": "small",
+  "qgisIcon": "symbologyEdit.svg"
+ },
+ {
+  "key": "crsOff",
+  "label": "No Projection",
+  "size": "small",
+  "qgisIcon": "mIconProjectionDisabled.svg"
+ },
+ {
+  "key": "favoritesOn",
+  "label": "Stored Filter (On)",
+  "size": "small",
+  "qgisIcon": "mActionHandleStoreFilterExpressionChecked.svg"
+ },
+ {
+  "key": "featureActionActive",
+  "label": "Feature Action (Active)",
+  "size": "small",
+  "qgisIcon": "mActionActive.svg"
+ },
+ {
+  "key": "meshContoursOff",
+  "label": "Mesh Contours (Off)",
+  "size": "small",
+  "qgisIcon": "propertyicons/meshcontoursoff.svg"
+ },
+ {
+  "key": "meshVectorsOff",
+  "label": "Mesh Vectors (Off)",
+  "size": "small",
+  "qgisIcon": "propertyicons/meshvectorsoff.svg"
+ },
+ {
+  "key": "statusBadLayer",
+  "label": "Bad Layer",
+  "size": "small",
+  "qgisIcon": "mIndicatorBadLayer.svg"
+ },
+ {
+  "key": "snapping",
+  "label": "Enable Snapping",
+  "size": "small",
+  "qgisIcon": "mIconSnapping.svg"
+ },
+ {
+  "key": "snapVertex",
+  "label": "Snap to Vertex",
+  "size": "small",
+  "qgisIcon": "mIconSnappingVertex.svg"
+ },
+ {
+  "key": "snapSegment",
+  "label": "Snap to Segment",
+  "size": "small",
+  "qgisIcon": "mIconSnappingSegment.svg"
+ },
+ {
+  "key": "snapVertexSegment",
+  "label": "Snap to Vertex and Segment",
+  "size": "small",
+  "qgisIcon": "mIconSnappingVertexAndSegment.svg"
+ },
+ {
+  "key": "snapArea",
+  "label": "Snap to Area",
+  "size": "small",
+  "qgisIcon": "mIconSnappingArea.svg"
+ },
+ {
+  "key": "snapCentroid",
+  "label": "Snap to Centroid",
+  "size": "small",
+  "qgisIcon": "mIconSnappingCentroid.svg"
+ },
+ {
+  "key": "snapEndpoint",
+  "label": "Snap to Line Endpoints",
+  "size": "small",
+  "qgisIcon": "mIconSnappingEndpoint.svg"
+ },
+ {
+  "key": "snapMiddle",
+  "label": "Snap to Middle of Segments",
+  "size": "small",
+  "qgisIcon": "mIconSnappingMiddle.svg"
+ },
+ {
+  "key": "snapIntersection",
+  "label": "Snapping on Intersection",
+  "size": "small",
+  "qgisIcon": "mIconSnappingIntersection.svg"
+ },
+ {
+  "key": "snapSelf",
+  "label": "Self-Snapping",
+  "size": "small",
+  "qgisIcon": "mIconSnappingSelf.svg"
+ },
+ {
+  "key": "snapOnScale",
+  "label": "Limit Snapping to Scale Range",
+  "size": "small",
+  "qgisIcon": "mIconSnappingOnScale.svg"
+ },
+ {
+  "key": "snapActiveLayer",
+  "label": "Snap to Active Layer",
+  "size": "small",
+  "qgisIcon": "mIconSnappingActiveLayer.svg"
+ },
+ {
+  "key": "snapAllLayers",
+  "label": "Snap to All Layers",
+  "size": "small",
+  "qgisIcon": "mIconSnappingAllLayers.svg"
+ },
+ {
+  "key": "snapAdvanced",
+  "label": "Advanced Snapping Configuration",
+  "size": "small",
+  "qgisIcon": "mIconSnappingAdvanced.svg"
+ },
+ {
+  "key": "topologicalEditing",
+  "label": "Topological Editing",
+  "size": "small",
+  "qgisIcon": "mIconTopologicalEditing.svg"
+ },
+ {
+  "key": "allowIntersections",
+  "label": "Allow Overlap",
+  "size": "small",
+  "qgisIcon": "mActionAllowIntersections.svg"
+ },
+ {
+  "key": "avoidIntersectionsLayer",
+  "label": "Avoid Overlap on Active Layer",
+  "size": "small",
+  "qgisIcon": "mActionAvoidIntersectionsCurrentLayer.svg"
+ },
+ {
+  "key": "avoidIntersectionsLayers",
+  "label": "Follow Advanced Overlap Configuration",
+  "size": "small",
+  "qgisIcon": "mActionAvoidIntersectionsLayers.svg"
+ },
+ {
+  "key": "tracing",
+  "label": "Enable Tracing",
+  "size": "small",
+  "qgisIcon": "mActionTracing.svg"
+ },
+ {
+  "key": "splitParts",
+  "label": "Split Parts",
+  "size": "small",
+  "qgisIcon": "mActionSplitParts.svg"
+ },
+ {
+  "key": "featureArray2",
+  "label": "Copy Polygon Features in an Array",
+  "size": "small",
+  "qgisIcon": "mActionFeatureArray.svg"
+ },
+ {
+  "key": "moveFeatureCopy2",
+  "label": "Copy and Move Polygon Features",
+  "size": "small",
+  "qgisIcon": "mActionMoveFeatureCopy.svg"
+ },
+ {
+  "key": "gpsConnect",
+  "label": "Connect GPS",
+  "size": "small",
+  "qgisIcon": "gpsicons/mIconGpsConnect.svg"
+ },
+ {
+  "key": "gpsDisconnect",
+  "label": "Disconnect GPS",
+  "size": "small",
+  "qgisIcon": "gpsicons/mIconGpsDisconnect.svg"
+ },
+ {
+  "key": "gpsRecenter",
+  "label": "Recenter on GPS Position",
+  "size": "small",
+  "qgisIcon": "gpsicons/mActionRecenter.svg"
+ },
+ {
+  "key": "gpsReset",
+  "label": "Reset GPS Track",
+  "size": "small",
+  "qgisIcon": "gpsicons/mActionReset.svg"
+ },
+ {
+  "key": "gpsAddTrackPoint",
+  "label": "Add Track Point",
+  "size": "small",
+  "qgisIcon": "gpsicons/mActionAddTrackPoint.svg"
+ },
+ {
+  "key": "gpsDestinationLayer",
+  "label": "GPS Destination Layer",
+  "size": "small",
+  "qgisIcon": "gpsicons/mIconGpsDestinationLayer.svg"
+ },
+ {
+  "key": "gpsSignalBars",
+  "label": "GPS Signal Strength",
+  "size": "small",
+  "qgisIcon": "gpsicons/barchart.svg"
+ },
+ {
+  "key": "gpsSkyPlot",
+  "label": "GPS Sky Plot",
+  "size": "small",
+  "qgisIcon": "gpsicons/polarchart.svg"
+ },
+ {
+  "key": "transformed",
+  "label": "Projected CRS",
+  "size": "small",
+  "qgisIcon": "transformed.svg"
+ },
+ {
+  "key": "selectAdd",
+  "label": "Add to Selection",
+  "size": "small",
+  "qgisIcon": "mIconSelectAdd.svg"
+ },
+ {
+  "key": "selectRemove",
+  "label": "Remove from Selection",
+  "size": "small",
+  "qgisIcon": "mIconSelectRemove.svg"
+ },
+ {
+  "key": "selectIntersect",
+  "label": "Intersect with Selection",
+  "size": "small",
+  "qgisIcon": "mIconSelectIntersect.svg"
+ },
+ {
+  "key": "sidebarDatabase",
+  "label": "Database",
+  "size": "small",
+  "qgisIcon": "propertyicons/database.svg"
+ },
+ {
+  "key": "labelPlacement2",
+  "label": "Label Placement",
+  "size": "small",
+  "qgisIcon": "propertyicons/labelplacement.svg"
+ },
+ {
+  "key": "renderSettings",
+  "label": "Rendering",
+  "size": "small",
+  "qgisIcon": "propertyicons/render.svg"
+ },
+ {
+  "key": "plugin",
+  "label": "Plugin",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin.svg"
+ },
+ {
+  "key": "pluginsAll",
+  "label": "All Plugins",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugins.svg"
+ },
+ {
+  "key": "pluginInstalled",
+  "label": "Installed Plugins",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin-installed.svg"
+ },
+ {
+  "key": "pluginNew",
+  "label": "New Plugins",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin-new.svg"
+ },
+ {
+  "key": "pluginUpgrade",
+  "label": "Upgradeable Plugins",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin-upgrade.svg"
+ },
+ {
+  "key": "pluginIncompatible",
+  "label": "Invalid Plugins",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin-incompatible.svg"
+ },
+ {
+  "key": "pluginFromZip",
+  "label": "Install from ZIP",
+  "size": "small",
+  "qgisIcon": "propertyicons/plugin-install_from_zip.svg"
+ },
+ {
+  "key": "diagramNone",
+  "label": "No Diagrams",
+  "size": "small",
+  "qgisIcon": "diagramNone.svg"
+ },
+ {
+  "key": "diagramPie",
+  "label": "Pie Chart",
+  "size": "small",
+  "qgisIcon": "pie-chart.svg"
+ },
+ {
+  "key": "diagramHistogram",
+  "label": "Histogram Diagram",
+  "size": "small",
+  "qgisIcon": "histogram.svg"
+ },
+ {
+  "key": "diagramText",
+  "label": "Text Diagram",
+  "size": "small",
+  "qgisIcon": "text.svg"
+ },
+ {
+  "key": "diagramStackedBar",
+  "label": "Stacked Bars",
+  "size": "small",
+  "qgisIcon": "stacked-bar.svg"
+ },
+ {
+  "key": "diagramStacked",
+  "label": "Stacked Diagram",
+  "size": "small",
+  "qgisIcon": "stacked-diagram.svg"
+ },
+ {
+  "key": "elevationFillAbove",
+  "label": "Fill Above",
+  "size": "small",
+  "qgisIcon": "mIconSurfaceElevationFillAbove.svg"
+ },
+ {
+  "key": "elevationFillBelow",
+  "label": "Fill Below",
+  "size": "small",
+  "qgisIcon": "mIconSurfaceElevationFillBelow.svg"
+ },
+ {
+  "key": "elevationLine",
+  "label": "Profile Line",
+  "size": "small",
+  "qgisIcon": "mIconSurfaceElevationLine.svg"
+ },
+ {
+  "key": "renderOnTerrain",
+  "label": "Render on Terrain Surface",
+  "size": "small",
+  "qgisIcon": "mIconRenderOnTerrain.svg"
+ },
+ {
+  "key": "formText",
+  "label": "Text Widget",
+  "size": "small",
+  "qgisIcon": "mEditorWidgetText.svg"
+ },
+ {
+  "key": "formTextEdit",
+  "label": "Text Edit",
+  "size": "small",
+  "qgisIcon": "mEditorWidgetTextEdit.svg"
+ },
+ {
+  "key": "formHtml",
+  "label": "HTML Widget",
+  "size": "small",
+  "qgisIcon": "mEditorWidgetHtml.svg"
+ },
+ {
+  "key": "formQml",
+  "label": "QML Widget",
+  "size": "small",
+  "qgisIcon": "mEditorWidgetQml.svg"
+ },
+ {
+  "key": "formSpacer",
+  "label": "Spacer Widget",
+  "size": "small",
+  "qgisIcon": "mEditorWidgetSpacer.svg"
+ },
+ {
+  "key": "layoutAdd3DMap",
+  "label": "Add 3D Map",
+  "size": "small",
+  "qgisIcon": "mActionAdd3DMap.svg"
+ },
+ {
+  "key": "layoutAddArrow",
+  "label": "Add Arrow",
+  "size": "small",
+  "qgisIcon": "mActionAddArrow.svg"
+ },
+ {
+  "key": "layoutAddEllipse",
+  "label": "Add Ellipse",
+  "size": "small",
+  "qgisIcon": "mActionAddBasicCircle.svg"
+ },
+ {
+  "key": "layoutAddTriangle",
+  "label": "Add Triangle",
+  "size": "small",
+  "qgisIcon": "mActionAddBasicTriangle.svg"
+ },
+ {
+  "key": "layoutAddChart",
+  "label": "Add Chart",
+  "size": "small",
+  "qgisIcon": "mActionAddChart.svg"
+ },
+ {
+  "key": "layoutAddHtml",
+  "label": "Add HTML",
+  "size": "small",
+  "qgisIcon": "mActionAddHtml.svg"
+ },
+ {
+  "key": "layoutAddLegend",
+  "label": "Add Legend",
+  "size": "small",
+  "qgisIcon": "mActionAddLegend.svg"
+ },
+ {
+  "key": "layoutAddTable",
+  "label": "Add Fixed Table",
+  "size": "small",
+  "qgisIcon": "mActionAddManualTable.svg"
+ },
+ {
+  "key": "layoutAddPolyline",
+  "label": "Add Node Item",
+  "size": "small",
+  "qgisIcon": "mActionAddNodesItem.svg"
+ },
+ {
+  "key": "layoutAddProfile",
+  "label": "Add Elevation Profile",
+  "size": "small",
+  "qgisIcon": "mActionElevationProfile.svg"
+ },
+ {
+  "key": "layoutAddLabel",
+  "label": "Add Label",
+  "size": "small",
+  "qgisIcon": "mActionLabel.svg"
+ },
+ {
+  "key": "layoutLayers",
+  "label": "Set Map Extent to Layer Extent",
+  "size": "small",
+  "qgisIcon": "mActionLayers.svg"
+ },
+ {
+  "key": "layoutNewPage",
+  "label": "Add Pages",
+  "size": "small",
+  "qgisIcon": "mActionNewPage.svg"
+ },
+ {
+  "key": "atlasFirst",
+  "label": "First Feature",
+  "size": "small",
+  "qgisIcon": "mActionAtlasFirst.svg"
+ },
+ {
+  "key": "atlasPrev",
+  "label": "Previous Feature",
+  "size": "small",
+  "qgisIcon": "mActionAtlasPrev.svg"
+ },
+ {
+  "key": "atlasNext",
+  "label": "Next Feature",
+  "size": "small",
+  "qgisIcon": "mActionAtlasNext.svg"
+ },
+ {
+  "key": "atlasLast",
+  "label": "Last Feature",
+  "size": "small",
+  "qgisIcon": "mActionAtlasLast.svg"
+ },
+ {
+  "key": "atlasSettings",
+  "label": "Atlas Settings",
+  "size": "small",
+  "qgisIcon": "mActionAtlasSettings.svg"
+ },
+ {
+  "key": "exportSvg",
+  "label": "Export as SVG",
+  "size": "small",
+  "qgisIcon": "mActionSaveAsSVG.svg"
+ },
+ {
+  "key": "setToCanvasExtent",
+  "label": "Set to Map Canvas Extent",
+  "size": "small",
+  "qgisIcon": "mActionSetToCanvasExtent.svg"
+ },
+ {
+  "key": "setToCanvasScale",
+  "label": "Set to Map Canvas Scale",
+  "size": "small",
+  "qgisIcon": "mActionSetToCanvasScale.svg"
+ },
+ {
+  "key": "viewExtentInCanvas",
+  "label": "View Extent in Map Canvas",
+  "size": "small",
+  "qgisIcon": "mActionViewExtentInCanvas.svg"
+ },
+ {
+  "key": "viewScaleInCanvas",
+  "label": "View Scale in Map Canvas",
+  "size": "small",
+  "qgisIcon": "mActionViewScaleInCanvas.svg"
+ },
+ {
+  "key": "zoomToArea",
+  "label": "Zoom",
+  "size": "small",
+  "qgisIcon": "mActionZoomToArea.svg"
+ },
+ {
+  "key": "alignLeft",
+  "label": "Align Left",
+  "size": "small",
+  "qgisIcon": "mActionAlignLeft.svg"
+ },
+ {
+  "key": "alignHCenter",
+  "label": "Align Center",
+  "size": "small",
+  "qgisIcon": "mActionAlignHCenter.svg"
+ },
+ {
+  "key": "alignRight",
+  "label": "Align Right",
+  "size": "small",
+  "qgisIcon": "mActionAlignRight.svg"
+ },
+ {
+  "key": "alignTop",
+  "label": "Align Top",
+  "size": "small",
+  "qgisIcon": "mActionAlignTop.svg"
+ },
+ {
+  "key": "alignVCenter",
+  "label": "Align Center Vertical",
+  "size": "small",
+  "qgisIcon": "mActionAlignVCenter.svg"
+ },
+ {
+  "key": "alignBottom",
+  "label": "Align Bottom",
+  "size": "small",
+  "qgisIcon": "mActionAlignBottom.svg"
+ },
+ {
+  "key": "distributeLeft",
+  "label": "Distribute Left Edges",
+  "size": "small",
+  "qgisIcon": "mActionDistributeLeft.svg"
+ },
+ {
+  "key": "distributeHCenter",
+  "label": "Distribute Horizontal Centers",
+  "size": "small",
+  "qgisIcon": "mActionDistributeHCenter.svg"
+ },
+ {
+  "key": "distributeRight",
+  "label": "Distribute Right Edges",
+  "size": "small",
+  "qgisIcon": "mActionDistributeRight.svg"
+ },
+ {
+  "key": "distributeHSpace",
+  "label": "Distribute Horizontal Spacing",
+  "size": "small",
+  "qgisIcon": "mActionDistributeHSpace.svg"
+ },
+ {
+  "key": "distributeTop",
+  "label": "Distribute Top Edges",
+  "size": "small",
+  "qgisIcon": "mActionDistributeTop.svg"
+ },
+ {
+  "key": "distributeVCenter",
+  "label": "Distribute Vertical Centers",
+  "size": "small",
+  "qgisIcon": "mActionDistributeVCenter.svg"
+ },
+ {
+  "key": "distributeBottom",
+  "label": "Distribute Bottom Edges",
+  "size": "small",
+  "qgisIcon": "mActionDistributeBottom.svg"
+ },
+ {
+  "key": "distributeVSpace",
+  "label": "Distribute Vertical Spacing",
+  "size": "small",
+  "qgisIcon": "mActionDistributeVSpace.svg"
+ },
+ {
+  "key": "resizeNarrowest",
+  "label": "Resize to Narrowest",
+  "size": "small",
+  "qgisIcon": "mActionResizeNarrowest.svg"
+ },
+ {
+  "key": "resizeWidest",
+  "label": "Resize to Widest",
+  "size": "small",
+  "qgisIcon": "mActionResizeWidest.svg"
+ },
+ {
+  "key": "resizeShortest",
+  "label": "Resize to Shortest",
+  "size": "small",
+  "qgisIcon": "mActionResizeShortest.svg"
+ },
+ {
+  "key": "resizeTallest",
+  "label": "Resize to Tallest",
+  "size": "small",
+  "qgisIcon": "mActionResizeTallest.svg"
+ },
+ {
+  "key": "resizeSquare",
+  "label": "Resize to Square",
+  "size": "small",
+  "qgisIcon": "mActionResizeSquare.svg"
+ },
+ {
+  "key": "raiseItems",
+  "label": "Raise",
+  "size": "small",
+  "qgisIcon": "mActionRaiseItems.svg"
+ },
+ {
+  "key": "lowerItems",
+  "label": "Lower",
+  "size": "small",
+  "qgisIcon": "mActionLowerItems.svg"
+ },
+ {
+  "key": "bringToFront",
+  "label": "Bring to Front",
+  "size": "small",
+  "qgisIcon": "mActionMoveItemsToTop.svg"
+ },
+ {
+  "key": "sendToBack",
+  "label": "Send to Back",
+  "size": "small",
+  "qgisIcon": "mActionMoveItemsToBottom.svg"
+ },
+ {
+  "key": "groupItems",
+  "label": "Group",
+  "size": "small",
+  "qgisIcon": "mActionGroupItems.svg"
+ },
+ {
+  "key": "ungroupItems",
+  "label": "Ungroup",
+  "size": "small",
+  "qgisIcon": "mActionUngroupItems.svg"
+ },
+ {
+  "key": "lockItems",
+  "label": "Lock Selected Items",
+  "size": "small",
+  "qgisIcon": "mActionLockItems.svg"
+ },
+ {
+  "key": "unlockAll",
+  "label": "Unlock All",
+  "size": "small",
+  "qgisIcon": "mActionUnlockAll.svg"
+ },
+ {
+  "key": "moveItemContent",
+  "label": "Move Item Content",
+  "size": "small",
+  "qgisIcon": "mActionMoveItemContent.svg"
+ },
+ {
+  "key": "joinBevel",
+  "label": "Bevel Join",
+  "size": "small",
+  "qgisIcon": "join_bevel.svg"
+ },
+ {
+  "key": "joinMiter",
+  "label": "Miter Join",
+  "size": "small",
+  "qgisIcon": "join_miter.svg"
+ },
+ {
+  "key": "joinRound",
+  "label": "Round Join",
+  "size": "small",
+  "qgisIcon": "join_round.svg"
+ },
+ {
+  "key": "vectorGrid",
+  "label": "Show Grid",
+  "size": "small",
+  "qgisIcon": "vector_grid.svg"
+ },
+ {
+  "key": "runSelected",
+  "label": "Run Selection",
+  "size": "small",
+  "qgisIcon": "mActionRunSelected.svg"
+ },
+ {
+  "key": "start",
+  "label": "Run / Start",
+  "size": "small",
+  "qgisIcon": "mActionStart.svg"
+ },
+ {
+  "key": "formatCode",
+  "label": "Reformat Code",
+  "size": "small",
+  "qgisIcon": "console/iconFormatCode.svg"
+ },
+ {
+  "key": "clip",
+  "label": "Clipping Settings",
+  "size": "small",
+  "qgisIcon": "algorithms/mAlgorithmClip.svg"
+ },
+ {
+  "key": "layoutItemEllipse",
+  "label": "Ellipse Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemShapeEllipse.svg"
+ },
+ {
+  "key": "layoutItemRectangle",
+  "label": "Rectangle Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemShapeRectangle.svg"
+ },
+ {
+  "key": "layoutItemTriangle",
+  "label": "Triangle Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemShapeTriangle.svg"
+ },
+ {
+  "key": "layoutItemChart",
+  "label": "Chart Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemChart.svg"
+ },
+ {
+  "key": "layoutItemLabel",
+  "label": "Label Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemLabel.svg"
+ },
+ {
+  "key": "layoutItemTable",
+  "label": "Table Item",
+  "size": "small",
+  "qgisIcon": "mLayoutItemTable.svg"
+ },
+ {
+  "key": "layoutRulers",
+  "label": "Show Rulers",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutGuides",
+  "label": "Show Guides",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutSnapGrid",
+  "label": "Snap to Grid",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutSnapGuides",
+  "label": "Snap to Guides",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutSmartGuides",
+  "label": "Smart Guides",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutManageGuides",
+  "label": "Manage Guides",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "layoutPageProperties",
+  "label": "Page Properties",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "printSetup",
+  "label": "Printer Setup",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "pasteInPlace",
+  "label": "Paste in Place",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "dynamicText",
+  "label": "Dynamic Text",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "reportOrganizer",
+  "label": "Report Organizer",
+  "size": "small",
+  "qgisIcon": ""
+ },
+ {
+  "key": "itemProperties",
+  "label": "Item Properties",
+  "size": "small",
+  "qgisIcon": ""
+ }
+]

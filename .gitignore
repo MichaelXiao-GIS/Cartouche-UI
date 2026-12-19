@@ -1,0 +1,11 @@
+upstream/
+test-profiles/
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+screenshots/
+research/
+tools/build_icon_map.py
+tools/merge_icon_batches.py
+*.pyo

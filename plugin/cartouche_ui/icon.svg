@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Cartouche UI plugin icon: a map cartouche (framed title plate) on a rounded tile (original artwork) -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0E7C6B"/>
+  <path d="M18 17H46A5 5 0 0 0 51 22V42A5 5 0 0 0 46 47H18A5 5 0 0 0 13 42V22A5 5 0 0 0 18 17Z" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M20.5 21.5H43.5A3 3 0 0 0 46.5 24.5V39.5A3 3 0 0 0 43.5 42.5H20.5A3 3 0 0 0 17.5 39.5V24.5A3 3 0 0 0 20.5 21.5Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.4"/>
+  <path d="M23 29H41" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M26.5 35.5H37.5" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
