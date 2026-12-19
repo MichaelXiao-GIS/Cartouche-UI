@@ -29,9 +29,11 @@ plugins that style themselves), native dialogs (not Qt widgets), and
 everything while a QGIS UI theme is active.
 """
 
+import sys
+
 from qgis.gui import QgsGui
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QEvent, QObject, QTimer
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer
 from qgis.PyQt.QtGui import QColor, QGuiApplication, QPalette
 from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QApplication, QDialog, QProxyStyle, QWidget
 
@@ -172,6 +174,10 @@ class _WindowState:
         self.filter = None
         self.views = []
         self.objects = []
+        self.tinted = False  # the title bar shows the window's grey (see _tint)
+        self.added_hint = False  # Cartouche added NoTitleBarBackgroundHint
+        self.bg_set = False  # Cartouche set the NSWindow background colour
+        self.screen_hook = None  # (QWindow, slot): re-tint on another screen
 
 
 class WindowStyler(QObject):
@@ -300,6 +306,7 @@ class WindowStyler(QObject):
         w.installEventFilter(f)
         st.filter = f
         self._icons(w, key)
+        self._tint(w, st)
         # Processing fills its dialog after the window first shows
         QTimer.singleShot(400, lambda k=key: self._late_pass(k))
 
@@ -314,6 +321,126 @@ class WindowStyler(QObject):
             st = self._states.get(key)
             if self._active and st is not None and alive(st.window):
                 self._icons(st.window, key)
+                self._tint(st.window, st)  # the native window exists once shown
+        except Exception:  # noqa: BLE001
+            pass
+
+    # ---- the title bar ------------------------------------------------------------
+    # AppKit draws a dialog's title bar in its own light material, above Cartouche's
+    # grey. With Qt's NoTitleBarBackgroundHint (Qt 6.9+, mapped by Qt to
+    # titlebarAppearsTransparent and kept by Qt through every flag change and full
+    # screen) the title bar shows the window's background colour instead, which
+    # Cartouche sets to the grey below it (the ribbon colour in a layout designer).
+    # The content does not move under the title bar (no ExpandedClientAreaHint):
+    # dragging, title double-click, sheets and saved window sizes stay native.
+    def _tint_color(self, w):
+        p = self._p
+        if is_designer(w):
+            # the ribbon's colour where the ribbon is (or is about to be: the styler
+            # runs before the ribbon attaches); QGIS's toolbars' grey where it failed
+            ribbons = getattr(self._plugin, "designer_ribbons", None)
+            if ribbons is not None and ribbons.expects_ribbon(w):
+                return p.chrome
+        return p.window
+
+    @staticmethod
+    def _set_flags_keeping_level(w, flags):
+        """QWindow.setFlags recomputes the NSWindow level (qcocoawindow.mm:749) and
+        would drop an exec()'d dialog from AppKit's modal level 8 to 0, under floating
+        panels (review flags-modal-level-drop): put the level back."""
+        from . import macos
+
+        level = macos.window_level(w)
+        w.overrideWindowFlags(flags)
+        if w.windowHandle() is not None:
+            w.windowHandle().setFlags(flags)
+        if level is not None and macos.window_level(w) != level:
+            macos.set_window_level(w, level)
+
+    @staticmethod
+    def _can_tint(w):
+        if sys.platform != "darwin" or not alive(w) or not w.isWindow() or w.windowHandle() is None:
+            return False
+        if w.windowType() not in (Qt.WindowType.Dialog, Qt.WindowType.Window):
+            return False  # sheets, tool windows, popups: no title bar of their own
+        if w.windowFlags() & Qt.WindowType.FramelessWindowHint or w.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground):
+            return False
+        return True
+
+    def _tint(self, w, st):
+        if st.tinted or self._p is None or not self._can_tint(w):
+            return
+        from . import macos
+
+        # only a window still on AppKit's default background: another plugin's own
+        # colour is left alone (re-tinting a window Cartouche already coloured is fine)
+        if not macos.set_window_background(w, self._tint_color(w), only_if_default=not st.bg_set):
+            return
+        st.bg_set = True
+        hint = Qt.WindowType.NoTitleBarBackgroundHint
+        flags = w.windowFlags()
+        if not flags & hint:
+            # overrideWindowFlags + QWindow.setFlags: never QWidget.setWindowFlags,
+            # which hides the window (and ends a modal dialog's exec)
+            self._set_flags_keeping_level(w, flags | hint)
+            st.added_hint = True
+        st.tinted = True
+        self._watch_screen(w, st)
+
+    def _watch_screen(self, w, st):
+        """On another screen the window's colour space changes: build the colour again."""
+        handle = w.windowHandle()
+        if st.screen_hook is not None or handle is None:
+            return
+        key = window_key(w)
+
+        def moved(*_):
+            try:  # a QWindow signal: never raise into Qt
+                QTimer.singleShot(0, lambda: self.retint(key))
+            except Exception:  # noqa: BLE001
+                pass
+
+        handle.screenChanged.connect(moved)
+        st.screen_hook = (handle, moved)
+
+    def _untint(self, w, st):
+        from . import macos
+
+        if st.screen_hook is not None:
+            self._untint_hook_only(st)
+        if st.added_hint and alive(w):
+            hint = Qt.WindowType.NoTitleBarBackgroundHint
+            flags = w.windowFlags()
+            if flags & hint:
+                self._set_flags_keeping_level(w, flags & ~hint)
+        if st.bg_set and alive(w):
+            macos.reset_window_background(w)
+        st.tinted = st.added_hint = st.bg_set = False
+
+    @staticmethod
+    def _untint_hook_only(st):
+        handle, slot = st.screen_hook
+        st.screen_hook = None
+        try:
+            if alive(handle):
+                handle.screenChanged.disconnect(slot)
+        except (TypeError, RuntimeError):
+            pass
+
+    def retint(self, key):
+        """WinIdChange: the native window may have been recreated with AppKit's
+        defaults (Qt also sends it when a dialog is closed and keeps its NSWindow).
+        Set the colour again. bg_set stays as it is: it records that Cartouche has set
+        a colour on this window, so that the undo resets it, and it lets Cartouche
+        overwrite its own colour (cycle 127: clearing it here lost track of the colour
+        a closed Data Source Manager kept, and switch-off left it grey)."""
+        try:  # runs from a timer
+            st = self._states.get(key)
+            if self._active and st is not None and alive(st.window):
+                if st.screen_hook is not None and st.screen_hook[0] is not st.window.windowHandle():
+                    self._untint_hook_only(st)  # a new QWindow: watch that one
+                st.tinted = False
+                self._tint(st.window, st)
         except Exception:  # noqa: BLE001
             pass
 
@@ -326,6 +453,8 @@ class WindowStyler(QObject):
         for view in w.findChildren(QAbstractItemView):
             if self._swapper.decorate_view(view):
                 st.views.append(view)
+        if self._swapper.sidebar_only:
+            return  # "Modern icons" off: only the icon-only sidebars are painted
         # a ribbon's own buttons (objectName Cartouche...) keep the icons the ribbon chose
         objs = [b for b in w.findChildren(QAbstractButton) if not b.objectName().startswith("Cartouche")] + list(w.actions())
         for child in w.findChildren(QWidget):
@@ -401,6 +530,7 @@ class WindowStyler(QObject):
                     self._swapper.restore(obj)
             if self._swapper is not None:
                 self._swapper.sweep(w)
+            self._untint(w, st)
             if not keep_sheet:
                 sheet = w.styleSheet() or ""
                 if BEGIN in sheet:
@@ -431,6 +561,8 @@ class _WindowFilter(QObject):
                 QTimer.singleShot(0, lambda k=self._key: self._styler.restyle_if_needed(k))
             elif t == QEvent.Type.Show:
                 QTimer.singleShot(0, lambda k=self._key: self._styler._late_pass(k))
+            elif t == QEvent.Type.WinIdChange:
+                QTimer.singleShot(0, lambda k=self._key: self._styler.retint(k))
         except Exception:  # noqa: BLE001 - an event filter must never raise
             pass
         return False

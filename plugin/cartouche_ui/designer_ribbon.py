@@ -580,7 +580,7 @@ class _DesignerRibbon:
             chrome.set_collapsed(True)
         chrome.collapsedChanged.connect(self._collapse_changed)
 
-        top = [tb for tb in win.findChildren(QToolBar) if tb.parent() is win and tb is not bar and not tb.isHidden() and win.toolBarArea(tb) == Qt.ToolBarArea.TopToolBarArea]
+        top = [tb for tb in win.findChildren(QToolBar) if QObject.parent(tb) is win and tb is not bar and not tb.isHidden() and win.toolBarArea(tb) == Qt.ToolBarArea.TopToolBarArea]
         top.sort(key=lambda tb: (tb.geometry().top(), tb.geometry().left()))
         first = top[0] if top else None
         if first is not None:
@@ -679,7 +679,7 @@ class _DesignerRibbon:
         user_shown = settings.get_set("designer_shown_toolbars")
         for name in spec.DESIGNER_REPLACED_TOOLBARS:
             tb = win.findChild(QToolBar, name)
-            if tb is None or tb.parent() is not win or tb.isHidden():
+            if tb is None or QObject.parent(tb) is not win or tb.isHidden():
                 continue  # QGIS hid it itself (Atlas in reports, Report in layouts)
             if name in user_shown:
                 continue  # the user turned it back on in a designer: their choice wins
@@ -722,7 +722,7 @@ class _DesignerRibbon:
             watcher.deleteLater()
             if touched[0]:
                 return  # left as the user set it in this window
-            if alive(tb) and tb.parent() is win and win.toolBarArea(tb) != Qt.ToolBarArea.NoToolBarArea:
+            if alive(tb) and QObject.parent(tb) is win and win.toolBarArea(tb) != Qt.ToolBarArea.NoToolBarArea:
                 tb.show()
 
         self.undo.append(undo)
@@ -806,6 +806,8 @@ class DesignerRibbons(QObject):
         super().__init__()
         self.iface = iface
         self._ribbons = {}
+        self._failed = set()  # designers whose ribbon could not be built
+        self.on_failed = None  # callback(window): the window styler re-tints it
         self._active = False
         self._palette = None
         self._icons = None
@@ -855,7 +857,12 @@ class DesignerRibbons(QObject):
         except Exception:  # noqa: BLE001 - never break opening a layout
             _log(f"Could not build the designer ribbon:\n{traceback.format_exc()}", Qgis.MessageLevel.Warning)
             try:
-                self._detach_key(_key(designer.window()))
+                win = designer.window()
+                self._detach_key(_key(win))
+                self._failed.add(_key(win))
+                win.destroyed.connect(lambda *_, k=_key(win): self._failed.discard(k))
+                if self.on_failed is not None:
+                    self.on_failed(win)  # its title bar takes the toolbars' grey, not the ribbon's
             except Exception:  # noqa: BLE001
                 pass
 
@@ -871,6 +878,14 @@ class DesignerRibbons(QObject):
         ribbon = self._ribbons.pop(key, None)
         if ribbon is not None:
             ribbon.detach()
+
+    def expects_ribbon(self, win) -> bool:
+        """True while win has its ribbon, or is about to get it (a designer being
+        opened: the window styler runs before the ribbon attaches)."""
+        if not self._active or not alive(win):
+            return False
+        key = _key(win)
+        return key in self._ribbons or key not in self._failed
 
     def detach_window(self, win):
         """Take the ribbon off win now (DesignerLayoutKeeper calls this at close)."""

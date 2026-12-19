@@ -20,11 +20,12 @@ Three tiers, all reversible:
 
 import json
 import os
+import re
 
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QByteArray, QDataStream, QIODevice, QObject, QTimer
-from qgis.PyQt.QtGui import QAction, QIcon
-from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QStyle, QStyledItemDelegate
+from qgis.PyQt.QtCore import QByteArray, QDataStream, QIODevice, QObject, QRect, QRectF, Qt, QTimer
+from qgis.PyQt.QtGui import QAction, QColor, QIcon, QPainter
+from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QListView, QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 RESOURCE = ":/images/themes/default/"
 MAP_FILE = os.path.join(os.path.dirname(__file__), "icon_map.json")
@@ -96,6 +97,12 @@ class IconSwapper(QObject):
         self._timer.timeout.connect(self._flush)
         self._delegates = []  # (view, original delegate, ours)
         self._stopped = False
+        # (selected, selected in a background window, hover) colours for QGIS's
+        # options sidebars shrunk to icons only; None leaves them to the stylesheet
+        self.sidebar_colors = None
+        # True: only paints icon-only sidebars and swaps no icon ("Modern icons" off
+        # while dialogs are restyled; review sidebar-fix-gated-by-modern-icons)
+        self.sidebar_only = False
         self._key_by_ck = {}  # cacheKey of a QGIS icon -> Cartouche key
         self._orig_by_ours = {}  # cacheKey of a Cartouche icon -> a QGIS icon it replaced
 
@@ -253,12 +260,16 @@ class IconSwapper(QObject):
         """Install the icon delegate on a view that uses Qt's plain delegate."""
         if not alive(view) or not isinstance(view, QAbstractItemView):
             return False
+        if self.sidebar_only and view.objectName() != SIDEBAR:
+            return False
         current = view.itemDelegate()
         if current is None or current.metaObject().className() != "QStyledItemDelegate":
             return False  # QGIS's own delegates draw more than icons: never replace them
         if any(v is view for v, _, _ in self._delegates):
             return False
         ours = IconDelegate(self, view)
+        if view.objectName() == SIDEBAR and self.sidebar_colors:
+            ours.set_sidebar_colors(*self.sidebar_colors)
         view.setItemDelegate(ours)
         self._delegates.append((view, current, ours))
         view.viewport().update()
@@ -300,13 +311,13 @@ class IconSwapper(QObject):
         root = _root or menu
         for act in menu.actions():
             try:
-                owner = act.parent()
+                owner = QObject.parent(act)
                 owned = False
                 while owner is not None:
                     if owner is root:
                         owned = True
                         break
-                    owner = owner.parent()
+                    owner = QObject.parent(owner)
                 if owned:
                     ours = self.cartouche_for(act.icon())
                     if ours is not None:
@@ -325,14 +336,99 @@ class IconSwapper(QObject):
         self.restore_all()
 
 
+SIDEBAR = "mOptionsListWidget"  # QgsOptionsDialogBase's page list (Data Source Manager, Layer Properties)
+
+_RGBA = re.compile(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)")
+
+
+def token_color(value) -> QColor:
+    """A colour token ('#rrggbb', '#rrggbbaa' or the stylesheet form 'rgba(r,g,b,a)'
+    with a in 0..1) as a QColor. QColor itself rejects the rgba() form and would
+    paint it opaque black (review sidebar-hover-black). Invalid -> invalid QColor."""
+    if isinstance(value, QColor):
+        return QColor(value)
+    text = str(value or "").strip()
+    m = _RGBA.fullmatch(text)
+    if m:
+        r, g, b = (max(0, min(255, round(float(x)))) for x in m.group(1, 2, 3))
+        a = m.group(4)
+        return QColor(r, g, b, 255 if a is None else max(0, min(255, round(float(a) * 255))))
+    return QColor(text)
+
+
 class IconDelegate(QStyledItemDelegate):
     """Qt's plain delegate, except that QGIS theme icons are painted as Cartouche's.
     On a selected row of the active window (an accent band) the icon is drawn in
-    the on-accent colour, as macOS source lists do (review F6)."""
+    the on-accent colour, as macOS source lists do (review F6).
+
+    In a QGIS options sidebar that QGIS has shrunk to icons only, each row is still
+    laid out as wide as its hidden label (135 px in the Data Source Manager, whose
+    list is 40 px wide), so the stylesheet's highlight was cut off at the right and
+    the icon sat off-centre. There the delegate draws a square highlight centred in
+    the visible width, and the icon centred in it."""
+
+    GAP = 4  # px from the list's edges, as the stylesheet's item margin
+    RADIUS = 6
 
     def __init__(self, swapper, parent):
         super().__init__(parent)
         self._swapper = swapper
+        self._sidebar = None
+
+    def set_sidebar_colors(self, selected, selected_inactive, hover):
+        self._sidebar = (token_color(selected), token_color(selected_inactive), token_color(hover))
+
+    def _icon_only(self, view) -> bool:
+        # QGIS's own rule (QgsOptionsDialogBase::updateOptionsListVerticalTabs): the
+        # list shows icons only when it is at most the icon width + 32 px wide
+        return isinstance(view, QListView) and view.width() <= view.iconSize().width() + 32
+
+    def paint(self, painter, option, index):  # noqa: D401 - Qt override
+        try:
+            view = self.parent()
+            if self._sidebar is not None and alive(view) and self._icon_only(view):
+                self._paint_icon_only(painter, option, index, view)
+                return
+        except Exception:  # noqa: BLE001 - fall back to the normal painting
+            pass
+        super().paint(painter, option, index)
+
+    def _paint_icon_only(self, painter, option, index, view):
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)  # Cartouche's icon, on-accent when selected
+        # Whole pixels, with the icon exactly in the middle of its square: QGIS makes
+        # the list the icon width + 9 px (+ 22 with a scroll bar), an odd margin that
+        # centred with fractions put the icon half a pixel off (review
+        # sidebar-icon-offcentre-rounding). Padding up to 4 px, at least 2 px outside.
+        icon_size = view.iconSize()
+        icon = max(icon_size.width(), 1)
+        width = view.viewport().width()
+        rect = option.rect
+        pad = max(0, min(4, (width - icon - 4) // 2, (rect.height() - icon - 2) // 2))
+        side = icon + 2 * pad
+        x0 = (width - side) // 2
+        y0 = rect.y() + (rect.height() - side) // 2
+        pill = QRectF(x0, y0, side, side)
+        state = opt.state
+        selected = bool(state & QStyle.StateFlag.State_Selected)
+        active = bool(state & QStyle.StateFlag.State_Active)
+        fill = None
+        if selected:
+            fill = self._sidebar[0] if active else self._sidebar[1]
+        elif state & QStyle.StateFlag.State_MouseOver:
+            fill = self._sidebar[2]
+        painter.save()
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            if fill is not None and fill.isValid():
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(fill)
+                painter.drawRoundedRect(pill, self.RADIUS, self.RADIUS)
+            enabled = bool(state & QStyle.StateFlag.State_Enabled)
+            target = QRect(x0 + pad, y0 + pad, icon, icon_size.height())
+            opt.icon.paint(painter, target, Qt.AlignmentFlag.AlignCenter, QIcon.Mode.Normal if enabled else QIcon.Mode.Disabled, QIcon.State.Off)
+        finally:
+            painter.restore()
 
     def initStyleOption(self, option, index):  # noqa: N802 - Qt override
         super().initStyleOption(option, index)

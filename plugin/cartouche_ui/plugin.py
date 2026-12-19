@@ -29,7 +29,7 @@ from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QDialog, QDo
 from . import diag, glyphs, macos, qss, qss_ui, ribbon_spec, settings, state, tokens
 from .icons import IconProvider
 from .iconswap import IconSwapper
-from .windows import WindowStyler
+from .windows import WindowStyler, window_key
 from .designer_layout import DesignerLayoutKeeper
 from .designer_ribbon import DesignerRibbons
 from .ribbon import Chrome, RibbonButton, RibbonGroup, _ActionWatcher, alive
@@ -389,10 +389,10 @@ class CartouchePlugin(QObject):
         name = state.first_toolbar_of_area(current)
         if name:
             cand = win.findChild(QToolBar, name)
-            if cand is not None and cand is not bar and cand.parent() is win and win.toolBarArea(cand) == Qt.ToolBarArea.TopToolBarArea:
+            if cand is not None and cand is not bar and QObject.parent(cand) is win and win.toolBarArea(cand) == Qt.ToolBarArea.TopToolBarArea:
                 first = cand
         if first is None:
-            top = [tb for tb in win.findChildren(QToolBar) if tb.parent() is win and tb is not bar and win.toolBarArea(tb) == Qt.ToolBarArea.TopToolBarArea]
+            top = [tb for tb in win.findChildren(QToolBar) if QObject.parent(tb) is win and tb is not bar and win.toolBarArea(tb) == Qt.ToolBarArea.TopToolBarArea]
             top.sort(key=lambda tb: (tb.geometry().top(), tb.geometry().left()))
             first = top[0] if top else None
         # no top toolbar at all: the ribbon joins QGIS's last (empty) top row, which
@@ -447,7 +447,7 @@ class CartouchePlugin(QObject):
         user_shown = settings.get_set("shown_toolbars")
         for name in ribbon_spec.REPLACED_TOOLBARS:
             for tb in self.win.findChildren(QToolBar, name):
-                if tb.parent() is not self.win:
+                if QObject.parent(tb) is not self.win:
                     continue
                 if name in user_shown and not tb.isHidden():
                     continue  # the user turned it back on (View > Toolbars) while Cartouche was on
@@ -469,7 +469,7 @@ class CartouchePlugin(QObject):
             self._maybe_absorb(tb)
 
     def _maybe_absorb(self, tb):
-        if not alive(tb) or tb is self.bar or tb.parent() is not self.win or id(tb) in self._absorbed:
+        if not alive(tb) or tb is self.bar or QObject.parent(tb) is not self.win or id(tb) in self._absorbed:
             return
         name = tb.objectName()
         if not name:
@@ -530,7 +530,7 @@ class CartouchePlugin(QObject):
             if name:
                 self._restored_visible.add(name)
             # a plugin may have removed (removeToolBar) or deleted it meanwhile
-            if alive(tb) and tb.parent() is win and win.toolBarArea(tb) != Qt.ToolBarArea.NoToolBarArea:
+            if alive(tb) and QObject.parent(tb) is win and win.toolBarArea(tb) != Qt.ToolBarArea.NoToolBarArea:
                 tb.show()
 
         self.journal.push(label, undo)
@@ -556,7 +556,7 @@ class CartouchePlugin(QObject):
         """Something was added to a toolbar Cartouche hid (a plugin loaded later)."""
         if not self.active or self.chrome is None or not alive(tb) or not tb.isHidden():
             return
-        if tb.parent() is not self.win or self.win.toolBarArea(tb) == Qt.ToolBarArea.NoToolBarArea:
+        if QObject.parent(tb) is not self.win or self.win.toolBarArea(tb) == Qt.ToolBarArea.NoToolBarArea:
             return
         covered, sources = self._ribbon_actions(), self._ribbon_sources()
         extras = [a for a in tb.actions() if not a.isSeparator() and not self._covers(tb, a, covered, sources)]
@@ -735,6 +735,8 @@ class CartouchePlugin(QObject):
         """Cartouche's icons on QGIS's own actions and buttons (menus, panel toolbars,
         the menu bar), in plain item views of panels, and in context menus."""
         swapper = IconSwapper(self.icons)
+        p = self.palette
+        swapper.sidebar_colors = (p.accent_fill or p.accent, p.accent_soft, p.hover)
         self.swapper = swapper
         chrome = self.chrome
         actions = [a for a in self.win.findChildren(QAction) if not self._in_chrome(a, chrome)]
@@ -779,11 +781,11 @@ class CartouchePlugin(QObject):
 
     @staticmethod
     def _in_chrome(obj, chrome) -> bool:
-        p = obj.parent()
+        p = QObject.parent(obj)
         while p is not None:
             if p is chrome:
                 return True
-            p = p.parent()
+            p = QObject.parent(p)
         return False
 
     def _icons_in_panel(self, dock):
@@ -801,11 +803,20 @@ class CartouchePlugin(QObject):
         styler = WindowStyler(self)
         self.windows = styler
         styler.before_designer = lambda w: self.designer_keeper is not None and self.designer_keeper.note_window(w)
+        swapper = self.swapper
+        own_swapper = None
+        if swapper is None:
+            # "Modern icons" off: a swapper that swaps nothing still centres the
+            # icon-only sidebars the window stylesheet would otherwise cut off
+            own_swapper = swapper = IconSwapper(self.icons, mapping={})
+            own_swapper.sidebar_only = True
+            p = self.palette
+            own_swapper.sidebar_colors = (p.accent_fill or p.accent, p.accent_soft, p.hover)
         m = tokens.current_metrics()
         styler.start(
             self.palette,
             qss_ui.window(self.palette, m, self.glyphs),
-            self.swapper,
+            swapper,
             designer_css=qss_ui.designer(self.palette, m, self.glyphs),
         )
 
@@ -827,6 +838,9 @@ class CartouchePlugin(QObject):
                 pass
             styler.stop()
             styler.deleteLater()
+            if own_swapper is not None:
+                own_swapper.stop()  # the styler already gave each window its delegates back
+                own_swapper.deleteLater()
             if self.windows is styler:
                 self.windows = None
 
@@ -851,6 +865,7 @@ class CartouchePlugin(QObject):
         open designer when this step is undone."""
         ribbons = DesignerRibbons(self.iface)
         self.designer_ribbons = ribbons
+        ribbons.on_failed = lambda w: self.windows is not None and self.windows.retint(window_key(w))
 
         def undo():
             ribbons.stop()

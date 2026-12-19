@@ -1,17 +1,15 @@
 # Cartouche-UI
 A QGIS 4 plugin for macOS with tabbed ribbons for mapping and print layouts, integrated Locator search, and original small icons in light and dark modes.
 
-**[Download Cartouche UI 0.2.0 for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.2.0/cartouche_ui-0.2.0.zip)** · [Release notes and checksum](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.2.0) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
+**[Download Cartouche UI 0.2.1 for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.2.1/cartouche_ui-0.2.1.zip)** · [Release notes and checksum](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.2.1) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
 
-![The Analysis tab in Cartouche UI, with a world map between the Layers panel and the QGIS Processing Toolbox](docs/images/analysis.png)
-
-*The Analysis tab puts the Processing Toolbox, model designer, calculators and statistics in one place.*
+**New in 0.2.1** — Dialog and layout title bars follow the surrounding interface more closely. Icons and selection highlights stay centred in narrow sidebars, even when Modern icons is off.
 
 ## Install on macOS
 
 This is an **experimental release** tested on Apple silicon with QGIS 4.4.0, Qt 6.11.3 and macOS 27. The plugin declares support for QGIS 4.x and stays inactive on other operating systems. Other QGIS 4 versions are unverified.
 
-1. Download `cartouche_ui-0.2.0.zip` from the link above. Keep the file zipped. GitHub’s automatic **Source code** archives contain the entire repository and cannot be installed directly in QGIS.
+1. Download `cartouche_ui-0.2.1.zip` from the link above. Keep the file zipped. GitHub’s automatic **Source code** archives contain the entire repository and cannot be installed directly in QGIS.
 2. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP**.
 3. Select the downloaded file and click **Install Plugin**. Under **Installed**, check that **Cartouche UI for macOS** is enabled.
 
@@ -40,9 +38,9 @@ python3 tools/icon_lint.py
 python3 tools/package.py
 ```
 
-The build checks Python syntax, metadata and icon references, then writes the installable ZIP and its SHA-256 checksum to `dist/`. Use `python3 tools/package.py --check` for validation alone. The [test guide](docs/TESTING.md#first-run) explains how to try the plugin with an isolated QGIS profile.
+The build checks Python syntax, metadata and icon references, then writes the installable ZIP and its SHA-256 checksum to `dist/`. Use `python3 tools/package.py --check` for validation alone.
 
-The [plugin source](plugin/cartouche_ui/) includes the ribbon definitions, window styling, macOS integration and SVGs. See [Architecture](docs/ARCHITECTURE.md) for how the plugin reuses QGIS actions and restores the window, [Design](docs/DESIGN.md) for colours and layout, and [Feasibility](docs/FEASIBILITY.md) for the alternatives and limitations.
+The [plugin source](plugin/cartouche_ui/) includes the ribbon definitions, window styling, macOS integration and SVGs.
 
 ## Licence
 

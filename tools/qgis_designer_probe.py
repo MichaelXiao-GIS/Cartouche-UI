@@ -53,6 +53,7 @@ TOUR = "tour" in ARGS[2:]
 ATLAS = "atlas" in ARGS[2:]
 REPORT = "report" in ARGS[2:]
 STATE_KEYS = ("LayoutDesigner/state", "LayoutDesigner/geometry")
+HELPER_KEY = "Windows/QgsLayoutDesignerBase/geometry"  # QgsWidgetStateHelper's copy, saved on Close
 R = {"label": LABEL, "errors": [], "pythonErrors": []}
 CTX = {}
 
@@ -72,13 +73,17 @@ def _saved(key):
 
 
 def _record_state(tag):
-    R.setdefault("savedState", {})[tag] = {k: _saved(k) for k in STATE_KEYS}
+    rec = {k: _saved(k) for k in STATE_KEYS}
+    v = QgsSettings().value(HELPER_KEY, None)
+    rec[HELPER_KEY] = bytes(v).hex() if v is not None else None
+    R.setdefault("savedState", {})[tag] = rec
 
 
 def build():
     if FRESH:
         for k in STATE_KEYS:
             QgsSettings().remove(k, QgsSettings.Section.App)
+        QgsSettings().remove(HELPER_KEY)
     _record_state("beforeOpen")
     path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg")
     lyr = QgsVectorLayer(path + "|layername=countries", "Countries", "ogr")

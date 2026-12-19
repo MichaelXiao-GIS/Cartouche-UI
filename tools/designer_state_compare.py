@@ -23,7 +23,9 @@ def main(a, b):
     ra, rb = (json.load(open(p))["savedState"] for p in (a, b))
     ok = True
     for tag in sorted(set(ra) | set(rb)):
-        for key in ("LayoutDesigner/state", "LayoutDesigner/geometry"):
+        for key in ("LayoutDesigner/state", "LayoutDesigner/geometry", "Windows/QgsLayoutDesignerBase/geometry"):
+            if key not in ra.get(tag, {}) and key not in rb.get(tag, {}):
+                continue  # recorded by newer probe runs only
             va, vb = ra.get(tag, {}).get(key), rb.get(tag, {}).get(key)
             same = va == vb
             ok &= same

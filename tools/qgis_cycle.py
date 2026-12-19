@@ -155,7 +155,19 @@ def dsm_state():
         "window": pal.color(QPalette.ColorRole.Window).name(),
         "inactiveText": pal.color(QPalette.ColorGroup.Inactive, QPalette.ColorRole.Text).name(),
         "explicitWindow": pal.isBrushSet(QPalette.ColorGroup.Active, QPalette.ColorRole.Window),
+        **titlebar_state(w),
     }
+
+
+def titlebar_state(w):
+    """The window's flags and its AppKit background colour (the title-bar tint)."""
+    try:
+        from cartouche_ui import macos
+
+        background = macos.window_background(w)
+    except Exception:  # noqa: BLE001 - the plugin may be unloaded: read it without it
+        background = "unreadable"
+    return {"windowFlags": int(w.windowFlags().value) if hasattr(w.windowFlags(), "value") else int(w.windowFlags()), "nsBackground": background}
 
 
 _DESIGNER = {}
@@ -201,6 +213,7 @@ def designer_state():
         "cartoucheIcons": icons,
         "delegates": sorted({v.itemDelegate().metaObject().className() for v in w.findChildren(QAbstractItemView_()) if v.itemDelegate() is not None}),
         "toolbars": {t.objectName(): not t.isHidden() for t in w.findChildren(QToolBar) if t.parent() is w},
+        **titlebar_state(w),
         "size": [w.width(), w.height()],
         "layoutSha1": hashlib.sha1(layout_state).hexdigest(),
     }
