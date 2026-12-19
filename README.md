@@ -31,8 +31,6 @@ The ribbon groups tools by task and follows the enabled and checked states of th
 
 Turn off **Plugins → Cartouche UI → Use Cartouche UI** to restore the usual toolbars and title bar. Hold **Option (⌥)** while QGIS starts to skip Cartouche UI for one session. To remove the plugin, use **Manage and Install Plugins → Installed**.
 
-The [test results](docs/TESTING.md) cover toolbar visibility, keyboard shortcuts and saved layouts. In one restart test the divider between Browser and Layers moved by 25 pixels. Native full screen, multiple displays and VoiceOver still need manual checks.
-
 ## Build and test
 
 From the repository root, run these commands with Python 3.
