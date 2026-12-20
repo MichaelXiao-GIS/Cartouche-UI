@@ -1,17 +1,17 @@
 # Cartouche-UI
 A QGIS 4 plugin for macOS with tabbed ribbons for mapping and print layouts, integrated Locator search, and original small icons in light and dark modes.
 
-**[Download Cartouche UI 0.2.1 for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.2.1/cartouche_ui-0.2.1.zip)** · [Release notes and checksum](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.2.1) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
+**[Download Cartouche UI 0.3.0 for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.3.0/cartouche_ui-0.3.0.zip)** · [Release notes and checksum](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.3.0) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
 
 ![Cartouche UI in QGIS on macOS with the Analysis tab selected, a world map and the Processing Toolbox open](assets/analysis.png)
 
-**New in 0.2.1** — Dialog and layout title bars follow the surrounding interface more closely. Icons and selection highlights stay centred in narrow sidebars, even when Modern icons is off.
+**New in 0.3.0** — Dialogs now have rounded fields and drop-downs, clearer file and options buttons, and a grey background behind groups of settings. Processing forms keep QGIS’s yellow warning for invalid values.
 
 ## Install on macOS
 
-This is an **experimental release** tested on Apple silicon with QGIS 4.4.0, Qt 6.11.3 and macOS 27. The plugin declares support for QGIS 4.x and stays inactive on other operating systems. Other QGIS 4 versions are unverified.
+This is an **experimental release** tested on Apple silicon with QGIS 4.4.0, Qt 6.11.3 and macOS 27.3. The plugin declares support for QGIS 4.x and stays inactive on other operating systems. Other QGIS 4 versions are unverified.
 
-1. Download `cartouche_ui-0.2.1.zip` from the link above. Keep the file zipped. GitHub’s automatic **Source code** archives contain the entire repository and cannot be installed directly in QGIS.
+1. Download `cartouche_ui-0.3.0.zip` from the link above. Keep the file zipped. GitHub’s automatic **Source code** archives contain the entire repository and cannot be installed directly in QGIS.
 2. In QGIS, open **Plugins → Manage and Install Plugins → Install from ZIP**.
 3. Select the downloaded file and click **Install Plugin**. Under **Installed**, check that **Cartouche UI for macOS** is enabled.
 

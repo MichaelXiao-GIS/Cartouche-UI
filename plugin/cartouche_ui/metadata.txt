@@ -4,7 +4,7 @@ qgisMinimumVersion=4.0
 qgisMaximumVersion=4.99
 description=Tabbed ribbons for QGIS on macOS, with Locator search in the title bar and light and dark appearances.
 about=Cartouche UI groups QGIS commands by task in the main window, Print Layout and report designer. The ribbon uses QGIS actions, so it follows tool availability and selection state. Find commands with the Locator, access third-party tools from the Plugins tab and customise how panels, menus and dialogs look. Switch back to the standard interface from the Plugins menu or hold Option during startup to skip Cartouche UI for one session. Tested with QGIS 4.4 on macOS. The plugin stays inactive on other platforms. Distributed under the GNU GPL version 2 or later, without warranty. See LICENSE.
-version=0.2.1
+version=0.3.0
 license=GPL-2.0-or-later
 copyright=Copyright (C) 2026 Michael Xiao
 author=Michael Xiao
@@ -15,7 +15,8 @@ tracker=https://github.com/MichaelXiao-GIS/Cartouche-UI/issues
 category=Plugins
 tags=ui,ux,theme,macos,ribbon,interface,dark mode
 experimental=True
-changelog=0.2.1 improves macOS title bars for dialogs and layout designers, preserves the stacking order of modal dialogs and fixes hover and selection highlights in narrow sidebars, including when Modern icons is off.
+changelog=0.3.0 updates dialog controls with rounded drop-downs, text fields and spin boxes, clearer file and options buttons, and grey backgrounds behind grouped settings. Processing forms keep QGIS's native input styling so invalid values remain highlighted.
+  0.2.1 improves macOS title bars for dialogs and layout designers, preserves the stacking order of modal dialogs and fixes hover and selection highlights in narrow sidebars, including when Modern icons is off.
   0.2.0 adds ribbons for Print Layout and reports, restyles panels, menus and dialogs, and includes 619 original icons. It restores toolbar visibility and cleans up saved layouts when disabled.
   0.1.0 introduced the main window ribbon, title row and first set of icons.
 deprecated=False

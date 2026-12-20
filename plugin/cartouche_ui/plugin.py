@@ -29,7 +29,7 @@ from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QDialog, QDo
 from . import diag, glyphs, macos, qss, qss_ui, ribbon_spec, settings, state, tokens
 from .icons import IconProvider
 from .iconswap import IconSwapper
-from .windows import WindowStyler, window_key
+from .windows import WindowStyler, base_style_is_fusion, window_key
 from .designer_layout import DesignerLayoutKeeper
 from .designer_ribbon import DesignerRibbons
 from .ribbon import Chrome, RibbonButton, RibbonGroup, _ActionWatcher, alive
@@ -813,11 +813,17 @@ class CartouchePlugin(QObject):
             p = self.palette
             own_swapper.sidebar_colors = (p.accent_fill or p.accent, p.accent_soft, p.hover)
         m = tokens.current_metrics()
+        # Under another base style (macOS) fields and views keep QGIS's look: a
+        # stylesheet border clears WA_MacShowFocusRect on them, which nothing puts
+        # back after switch-off, and QMacStyle draws native fields with focus rings
+        # anyway (review runtime-focusrect-cleared). Fusion never reads the flag.
+        fusion = base_style_is_fusion()
         styler.start(
             self.palette,
-            qss_ui.window(self.palette, m, self.glyphs),
+            qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=fusion),
             swapper,
             designer_css=qss_ui.designer(self.palette, m, self.glyphs),
+            css_processing=qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=False),
         )
 
         def on_designer(designer, styler=styler):

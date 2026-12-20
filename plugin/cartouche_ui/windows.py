@@ -10,9 +10,10 @@ Every window Cartouche restyles gets three reversible changes, and nothing else:
 2. The token palette on the window itself, which colours the window's own
    background. Qt does not pass a palette on to the children of a window that
    has a stylesheet (and every QGIS window has one), so text fields, spin boxes
-   and combo boxes keep QGIS's own palette. No stylesheet rule touches them
-   either, so QGIS's palette cues (Processing's yellow invalid value, red
-   invalid expressions) keep working (Stage 2 review, designer review D5).
+   and combo boxes keep QGIS's own palette (designer review D5). Their rounded
+   look comes from border-only rules (qss_ui.controls, qss_ui.fields); a window
+   that holds a Processing form gets the rules without fields, so Processing's
+   yellow invalid value (a palette change) keeps working (Stage 3, research3).
 3. Cartouche icons (iconswap): buttons and actions in the window, and item
    views with Qt's plain delegate (dialog sidebars).
 
@@ -34,8 +35,8 @@ import sys
 from qgis.gui import QgsGui
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer
-from qgis.PyQt.QtGui import QColor, QGuiApplication, QPalette
-from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QApplication, QDialog, QProxyStyle, QWidget
+from qgis.PyQt.QtGui import QBrush, QColor, QFont, QGuiApplication, QPalette
+from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QApplication, QComboBox, QDialog, QProxyStyle, QWidget
 
 BEGIN = "/* cartouche-ui:window:begin */"
 END = "/* cartouche-ui:window:end */"
@@ -178,6 +179,9 @@ class _WindowState:
         self.added_hint = False  # Cartouche added NoTitleBarBackgroundHint
         self.bg_set = False  # Cartouche set the NSWindow background colour
         self.screen_hook = None  # (QWindow, slot): re-tint on another screen
+        self.combo_watch = None  # _ComboWatch on the window's combo boxes
+        self.combos = []
+        self.combo_ids = set()
 
 
 class WindowStyler(QObject):
@@ -199,8 +203,11 @@ class WindowStyler(QObject):
         self._scan = None
 
     # ---- lifecycle -------------------------------------------------------
-    def start(self, p, css: str, swapper, designer_css: str = ""):
+    def start(self, p, css: str, swapper, designer_css: str = "", css_processing: str = ""):
+        """css_processing: the dialog rules without text fields, spin boxes and
+        editable combos, for a window that holds a Processing form (see qss_ui.fields)."""
         self._p, self._css, self._swapper = p, css, swapper
+        self._css_processing = css_processing or css
         self._designer_css = designer_css
         self._palette = token_palette(p, p.window)
         self._fusion = base_style_is_fusion()
@@ -273,20 +280,20 @@ class WindowStyler(QObject):
             return
         if w is self._plugin.win:
             return
-        if is_designer(w):
+        designer = is_designer(w)
+        if designer:
             if not self._designer_css:
                 return
-            css = self._designer_css
-        elif isinstance(w, QDialog):
-            css = self._css
-        else:
+        elif not isinstance(w, QDialog):
             return
         cls = w.metaObject().className()
         if cls.startswith("Cartouche") or cls in ("QFileDialog", "QColorDialog", "QFontDialog"):
             return
         if is_foreign_sheet(w.styleSheet()):
             return  # styles itself (another plugin): leave it alone
-        if is_designer(w) and self.before_designer is not None:
+        # only now the walk over the window's widgets (review consider-scan)
+        css = self._designer_css if designer else self._dialog_css(w)
+        if designer and self.before_designer is not None:
             self.before_designer(w)  # DesignerLayoutKeeper notes the stock layout first
         self._style(w, key, css)
 
@@ -305,6 +312,7 @@ class WindowStyler(QObject):
         f = _WindowFilter(self, w, key)
         w.installEventFilter(f)
         st.filter = f
+        self._watch_combos(w, st)
         self._icons(w, key)
         self._tint(w, st)
         # Processing fills its dialog after the window first shows
@@ -314,16 +322,58 @@ class WindowStyler(QObject):
         """Put the current window block on w, replacing an older one (a rebuild
         after a light/dark switch must not keep the previous appearance's rules)."""
         base = strip_block(w.styleSheet() or "")
-        w.setStyleSheet(f"{base}\n{BEGIN}\n{css}\n{END}" if base.strip() else f"{BEGIN}\n{css}\n{END}")
+        with _KeepLineEditLook(w):
+            w.setStyleSheet(f"{base}\n{BEGIN}\n{css}\n{END}" if base.strip() else f"{BEGIN}\n{css}\n{END}")
+
+    def _dialog_css(self, w):
+        return self._css_processing if has_processing_form(w) else self._css
 
     def _late_pass(self, key):
         try:  # runs from a timer: never raise into Qt
             st = self._states.get(key)
             if self._active and st is not None and alive(st.window):
-                self._icons(st.window, key)
-                self._tint(st.window, st)  # the native window exists once shown
+                w = st.window
+                if isinstance(w, QDialog) and not is_designer(w):
+                    # QgsDockableWidgetHelper moves a Processing form into its dialog
+                    # after creating it: choose the rules again once the window shows
+                    css = self._dialog_css(w)
+                    if css is not st.css:
+                        st.css = css
+                        self._busy = True
+                        try:
+                            self._set_css(w, css)
+                        finally:
+                            self._busy = False
+                self._watch_combos(w, st)
+                self._icons(w, key)
+                self._tint(w, st)  # the native window exists once shown
         except Exception:  # noqa: BLE001
             pass
+
+    def rewatch_combos(self, key):
+        try:  # runs from a timer: never raise into Qt
+            st = self._states.get(key)
+            if self._active and st is not None and alive(st.window):
+                self._watch_combos(st.window, st)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _watch_combos(self, w, st):
+        """A combo's [editable] selector is matched when it is polished, and setEditable
+        does not repolish (QgsRasterBandComboBox switches with its layer): repolish a
+        combo whose editability changed (_ComboWatch)."""
+        if st.combo_watch is None:
+            st.combo_watch = _ComboWatch()
+        if any(not alive(c) for c in st.combos):
+            st.combos = [c for c in st.combos if alive(c)]
+            st.combo_ids = {id(c) for c in st.combos}
+            st.combo_watch.keep({_ptr(c) for c in st.combos})
+        for c in w.findChildren(QComboBox):
+            if id(c) not in st.combo_ids:
+                st.combo_watch.note(c)
+                c.installEventFilter(st.combo_watch)
+                st.combo_ids.add(id(c))
+                st.combos.append(c)
 
     # ---- the title bar ------------------------------------------------------------
     # AppKit draws a dialog's title bar in its own light material, above Cartouche's
@@ -531,15 +581,133 @@ class WindowStyler(QObject):
             if self._swapper is not None:
                 self._swapper.sweep(w)
             self._untint(w, st)
+            for c in st.combos:
+                if alive(c) and st.combo_watch is not None:
+                    c.removeEventFilter(st.combo_watch)
+            st.combos, st.combo_ids = [], set()
+            if st.combo_watch is not None:
+                st.combo_watch.deleteLater()
+                st.combo_watch = None
             if not keep_sheet:
                 sheet = w.styleSheet() or ""
                 if BEGIN in sheet:
-                    w.setStyleSheet(strip_block(sheet))
+                    with _KeepLineEditLook(w):
+                        w.setStyleSheet(strip_block(sheet))
             w.setPalette(st.palette)
             if self._fusion:
                 sync_inactive(w)
         except RuntimeError:
             pass
+
+
+def has_processing_form(w) -> bool:
+    """True if w holds QGIS's Processing algorithm form (or its batch variant)."""
+    try:
+        return any(c.inherits("QgsProcessingAlgorithmWidgetBase") for c in w.findChildren(QWidget))
+    except RuntimeError:
+        return False
+
+
+def _ptr(obj) -> int:
+    return int(sip.unwrapinstance(obj))
+
+
+class _ComboWatch(QObject):
+    """Repolishes a combo box whose editability changed since Cartouche noted it.
+    setEditable adds or removes the line edit, but Qt sends ChildAdded before the new
+    child is a QLineEdit and ChildRemoved after it stopped being one, so the state is
+    compared, not the child's type (review cues-4). The noted states live here, not
+    on the combos, so switch-off leaves nothing behind."""
+
+    def __init__(self):
+        super().__init__()
+        self._seen = {}  # C++ address -> isEditable() when noted or last repolished
+
+    def note(self, c):
+        self._seen[_ptr(c)] = c.isEditable()
+
+    def keep(self, keys):
+        self._seen = {k: v for k, v in self._seen.items() if k in keys}
+
+    def eventFilter(self, obj, event):  # noqa: N802 - Qt override
+        try:
+            if event.type() in (QEvent.Type.ChildAdded, QEvent.Type.ChildRemoved):
+                QTimer.singleShot(0, lambda c=obj: self._check(c))
+        except Exception:  # noqa: BLE001 - an event filter must never raise
+            pass
+        return False
+
+    def _check(self, c):
+        try:
+            if alive(c):
+                key, editable = _ptr(c), c.isEditable()
+                if self._seen.get(key, editable) != editable:
+                    _repolish(c)
+                self._seen[key] = editable
+        except Exception:  # noqa: BLE001 - a timer slot must never raise
+            pass
+
+
+def _repolish(w):
+    """Polish w again and let it lay itself out anew: QComboBox drops its cached size
+    hint and places its line edit only on a StyleChange, as Qt's own repolish sends
+    (review repolish-stale-geometry)."""
+    try:
+        if alive(w):
+            st = w.style()
+            st.unpolish(w)
+            st.polish(w)
+            QApplication.sendEvent(w, QEvent(QEvent.Type.StyleChange))
+            w.update()
+    except RuntimeError:
+        pass
+
+
+class _KeepLineEditLook:
+    """Around a window stylesheet change: puts back the font and text colour QGIS set
+    on the line edits of its editable combo boxes (the monospace of expression fields,
+    the italic grey of NULL features). Every repolish of a combo resets them to the
+    font Qt saved when the combo was first polished and to the combo's palette
+    (QStyleSheetStyle::unsetPalette); stock QGIS rarely repolishes, Cartouche does on
+    styling and switch-off (review repolish-wipes-lineedit-font)."""
+
+    def __init__(self, w):
+        self._w = w
+        self._saved = []
+
+    def __enter__(self):
+        try:
+            for c in self._w.findChildren(QComboBox):
+                le = c.lineEdit()
+                if le is not None:
+                    font = QFont(le.font()) if le.testAttribute(Qt.WidgetAttribute.WA_SetFont) else None
+                    role = le.foregroundRole()
+                    # only a text colour QGIS gave the line edit itself (it otherwise
+                    # follows the combo, also through a light/dark switch)
+                    own = le.palette().brush(role) != c.palette().brush(role)
+                    brush = QBrush(le.palette().brush(role)) if own else None
+                    if font is not None or brush is not None:
+                        self._saved.append((le, font, brush))
+        except RuntimeError:
+            self._saved = []
+        return self
+
+    def __exit__(self, *exc):
+        for le, font, brush in self._saved:
+            try:
+                if not alive(le):
+                    continue
+                if font is not None and le.font() != font:
+                    le.setFont(font)
+                role = le.foregroundRole()
+                if brush is not None and le.palette().brush(role) != brush:
+                    pal = le.palette()
+                    pal.setBrush(role, brush)
+                    le.setPalette(pal)
+            except RuntimeError:
+                continue
+        self._saved = []
+        return False
 
 
 class _WindowFilter(QObject):
@@ -563,6 +731,10 @@ class _WindowFilter(QObject):
                 QTimer.singleShot(0, lambda k=self._key: self._styler._late_pass(k))
             elif t == QEvent.Type.WinIdChange:
                 QTimer.singleShot(0, lambda k=self._key: self._styler.retint(k))
+            elif t == QEvent.Type.WindowActivate:
+                # combo boxes QGIS built since (a new renderer page, a batch row);
+                # on activation, not on a timer: the walk costs ~2 ms per 1000 widgets
+                QTimer.singleShot(0, lambda k=self._key: self._styler.rewatch_combos(k))
         except Exception:  # noqa: BLE001 - an event filter must never raise
             pass
         return False

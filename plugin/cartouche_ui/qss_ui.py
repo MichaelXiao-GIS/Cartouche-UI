@@ -12,11 +12,16 @@ Three builders, all from design tokens:
   own stylesheet (see windows.py), so it is closer than QGIS's main-window
   sheet and wins, and never reaches a window Cartouche did not choose.
 
-Deliberately NOT styled (verified hazards, research/07, 10, 12, 13):
-* text fields, spin boxes, combo boxes and tool buttons in dialogs: a stylesheet
-  rule on them hides Processing's yellow invalid-value cue (a palette change)
-  and the red text of invalid expressions, loses spin/combo arrows, and breaks
-  QGIS's swatch buttons. They get the token palette instead (windows.py).
+Controls in dialogs (Stage 3, research3): see controls() and fields(). Deliberately
+NOT styled (verified hazards, research/07, 10, 12, 13 and research3):
+* text fields, spin boxes and editable combo boxes in a window that holds a
+  Processing form: a stylesheet border hides Processing's yellow invalid-value
+  cue (a palette change); elsewhere they get a border-only rule (fields()).
+* tool buttons other than the known "..." buttons (controls()): QGIS's swatch,
+  data-defined and placeholder-icon buttons draw themselves.
+* `color` on combos, fields and spin boxes, `::item` rules on combos, and
+  palette(...) references for cue colours (they resolve against the application
+  palette, qstylesheetstyle.cpp:885).
 * `color` or `background` on non-selected `::item` rules: they would erase the
   colours QGIS models carry (faded hidden layers, conditional formatting).
 * font sizes in dialogs, and icon-size / font on any rule that can match an
@@ -56,6 +61,13 @@ def _inner_edge() -> str:
     except Exception:  # noqa: BLE001
         pass
     return "right"
+
+
+def _far_edge() -> str:
+    """The trailing edge (right, or left in right-to-left languages). Qt mirrors a
+    subcontrol's position and offsets, but not padding, border sides or corner radii
+    (review layout-rtl-ellipsis-menu-overlap)."""
+    return "left" if _inner_edge() == "left" else "right"
 
 
 def _titlebar_icons(g) -> str:
@@ -419,6 +431,8 @@ def menus(p: Palette, g, scope: str = "") -> str:
     background: {p.menu};
     color: {p.text};
     border: 1px solid {p.menu_border};
+    border-radius: 0px;  /* not a dialog box (see boxes()) */
+    padding: 0px;
     outline: 0;
     selection-background-color: {p.accent_fill};
     selection-color: {p.on_accent_fill};
@@ -432,11 +446,340 @@ QToolTip {{
 """
 
 
-def window(p: Palette, m, g) -> str:
-    """Rules for one QGIS window (dialog), set on that window's own stylesheet."""
+def boxes(p: Palette) -> str:
+    """Lists, trees, tables and text areas in dialogs: a rounded frame instead of
+    Fusion's square one. Only the frame: the background stays the view's own palette
+    (QGIS's colour cues, alternate rows) and a view's own stylesheet still wins. Views
+    QGIS made frameless stay frameless. QGIS's code editors (QScintilla: expression,
+    SQL, HTML, Python) are included: they set no frame or sheet of their own, and
+    their line-number margin and editing are unchanged. Graphics views (map and symbol
+    previews) are another class and are not reached. A 1 px padding keeps the
+    square viewport inside the 4 px corners and costs content-sized views no more
+    than 2 px (QGIS sizes a few tables and one-line editors to their content); it
+    also keeps the gutter between the border and a code editor's paper thin."""
+    return f"""
+/* ---------- boxes: rounded frames for lists, trees, tables and text areas ---- */
+QAbstractItemView, QTextEdit, QPlainTextEdit, QsciScintillaBase {{
+    border: 1px solid {p.hairline};
+    border-radius: 4px;
+    padding: 1px;
+}}
+QAbstractItemView:focus, QTextEdit:focus, QPlainTextEdit:focus, QsciScintillaBase:focus {{
+    border: 1px solid {p.accent};
+}}
+QAbstractItemView[frameShape="NoFrame"], QTextEdit[frameShape="NoFrame"], QPlainTextEdit[frameShape="NoFrame"], QsciScintillaBase[frameShape="NoFrame"] {{
+    border: none;
+    border-radius: 0px;
+    padding: 0px;
+}}
+/* a combo's pop-up list is NoFrame too: keep the outline menus() gives it */
+QComboBox QAbstractItemView[frameShape="NoFrame"] {{
+    border: 1px solid {p.menu_border};
+}}
+"""
+
+
+# ---------- "..." buttons ----------------------------------------------------------
+# Only buttons Cartouche knows, by an exact-class selector (".QToolButton": no subclass,
+# so never QgsColorButton, QgsPropertyOverrideButton or other self-painted buttons)
+# anchored to their parent widget class or to an object name from QGIS's .ui files,
+# always together with the "..." text. 132 .ui buttons carry "..." as a placeholder
+# under an icon, and three sort buttons keep it under an arrow: those match nothing
+# here. Inventory and probes: research3 (Stage 3), verified against QGIS 4.4 sources.
+_ELLIPSIS = "\u2026"
+_FILE_PARENTS = ("QgsFileWidget", "QgsAbstractFileContentSourceLineEdit", "FileDirectorySelector", "MultipleDirectorySelector")
+_MORE_PARENTS = (
+    "QgsProcessingMapLayerComboBox", "QgsProcessingEnumPanelWidget", "QgsProcessingFieldPanelWidget",
+    "QgsProcessingRasterBandPanelWidget", "QgsProcessingMultipleLayerPanelWidget",
+    "QgsProcessingPointCloudAttributePanelWidget", "QgsProcessingPointPanel", "QgsProcessingMatrixParameterPanel",
+    "QgsProcessingMeshDatasetGroupsWidget", "QgsProcessingDxfLayersWidget", "QgsProcessingVectorTileWriterLayersWidget",
+    "QgsProcessingAlignRasterLayersWidget", "QgsProcessingTileExtentMaxZoomParameterPanel",
+    "QgsModelChildDependenciesWidget", "QgsMaskSourceSelectionWidget",
+)
+_FILE_NAMES = (
+    "mButtonSetProjectHome", "mBrowseToolButton", "pbnSelectEditForm", "toolButtonNewDatabase", "btnCertPath",
+    "btnImportFile", "btnPkiPathsKey", "btnPkiPathsCert", "btnPkiPkcs12Bundle", "btnCaFile", "mRootPathButton", "mFileToolButton",
+)
+_MORE_NAMES = (
+    "mToolButtonConfigureSubstitutes", "mDirectSymbLeftToolBtn", "mDirectSymbRightToolBtn", "mStartMarkerToolButton",
+    "mEndMarkerToolButton", "mOptionsToolButton", "mSchemeToolButton", "mButtonAdvanced",
+)
+_MORE_NAMES_3DOTS = ("mFilterToolButton", "mButtonLinkedMaps", "mCalloutPropertiesButton", "mTemporalToolButton")
+
+
+def _ellipsis_selectors(kind: str):
+    t = f'[text="{_ELLIPSIS}"]'
+    if kind == "file":
+        sels = [f"{a} > .QToolButton{t}" for a in _FILE_PARENTS]
+        sels.append(f"QgsProcessingLayerOutputDestinationWidget > .QToolButton#mSelectButton{t}")
+        sels += [f".QToolButton#{n}{t}" for n in _FILE_NAMES]
+    else:
+        sels = [f"{a} > .QToolButton{t}" for a in _MORE_PARENTS]
+        sels += [f".QToolButton#{n}{t}" for n in _MORE_NAMES]
+        sels += [f'.QToolButton#{n}[text="..."]' for n in _MORE_NAMES_3DOTS]
+    return sels
+
+
+def _sel(sels, suffix=""):
+    return ",\n".join(f"{s}{suffix}" for s in sels)
+
+
+def controls(p: Palette, g) -> str:
+    """Pop-up buttons (non-editable combo boxes) and "..." buttons, in every restyled
+    window. Safe for QGIS's state cues: Fusion draws non-editable combos with the
+    Button role, so Processing's yellow (palette Base) never showed on them, and
+    cues set through a widget's own stylesheet still win. No color (QGIS's palette
+    and models colour the text), no min-width/min-height (not undone when the rule
+    goes), no :hover (Qt then switches on mouse tracking for good, which removing
+    the rule does not undo). [editable="false"] is decided when a combo is polished; the window styler
+    repolishes a combo whose editability changes later. Each block is left out when
+    its glyph is missing, so Fusion's own arrow stays (review C2)."""
+    out = []
+    if _u(g, "updown"):
+        out.append(f"""
+/* ---------- pop-up buttons: non-editable combo boxes ---------------------------- */
+QComboBox[editable="false"] {{
+    background: palette(base);
+    border: 1px solid {p.field_border};
+    border-radius: 6px;
+    padding: 2px 4px 2px 7px;
+    /* the pop-up rows are the combo's menu items, drawn with this rule: give them
+       the accent current row (an ::item rule would add check marks and misalign) */
+    selection-background-color: {p.accent_fill};
+    selection-color: {p.on_accent_fill};
+}}
+QComboBox[editable="false"]:focus {{
+    border-color: {p.accent};
+}}
+QComboBox[editable="false"]:disabled {{
+    background: {p.window};
+    border-color: {p.hairline};
+}}
+QComboBox[editable="false"]::drop-down {{
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 16px;
+    border: none;
+    background: transparent;
+}}
+QComboBox[editable="false"]::down-arrow {{
+    image: {_u(g, "updown")};
+    width: 8px;
+    height: 10px;
+}}
+QComboBox[editable="false"]::down-arrow:disabled {{
+    {_img("image", g, "updown-disabled")}
+}}
+""")
+    every = _ellipsis_selectors("file") + _ellipsis_selectors("more")
+    far = _far_edge()
+    near = "left" if far == "right" else "right"
+    out.append(f"""
+/* ---------- "..." buttons: a rounded button with a centred glyph --------------- */
+{_sel(every)} {{
+    background: {p.button};
+    border: 1px solid {p.field_border};
+    border-radius: 6px;
+    padding: 1px 5px;  /* never taller than the field beside it */
+}}
+{_sel(every, ":pressed")},
+{_sel(every, ":open")} {{
+    background: {p.button_pressed};
+}}
+{_sel(every, ":focus")} {{
+    border-color: {p.accent};
+}}
+{_sel(every, ":disabled")} {{
+    background: transparent;
+    border-color: {p.hairline};
+}}
+""")
+    for kind, glyph in (("file", "folder"), ("more", "dots")):
+        sels = _ellipsis_selectors(kind)
+        if _u(g, glyph):
+            # the "..." text gives way to the glyph (the text stays for VoiceOver)
+            out.append(f"""
+{_sel(sels)} {{
+    color: transparent;
+    image: {_u(g, glyph)};
+}}
+{_sel(sels, ":disabled")} {{
+    {_img("image", g, glyph + "-disabled")}
+}}
+""")
+    if _u(g, "menu-chevron"):
+        out.append(f"""
+/* "..." buttons that open a menu keep a menu mark */
+{_sel(every, '[popupMode="2"]')} {{
+    padding-{far}: 14px;
+}}
+{_sel(every, "::menu-indicator")} {{
+    image: {_u(g, "menu-chevron")};
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    width: 8px;
+    height: 8px;
+    right: 3px;
+}}
+{_sel(every, "::menu-indicator:disabled")} {{
+    {_img("image", g, "menu-chevron-disabled")}
+}}
+/* split "..." buttons (SVG, image and texture sources): a menu half with a divider */
+{_sel(every, '[popupMode="1"]')} {{
+    padding-{far}: 15px;
+}}
+{_sel(every, "::menu-button")} {{
+    subcontrol-origin: border;
+    width: 14px;
+    border: none;
+    border-{near}: 1px solid {p.field_border};
+    border-top-{far}-radius: 6px;
+    border-bottom-{far}-radius: 6px;
+    background: transparent;
+}}
+{_sel(every, "::menu-button:pressed")},
+{_sel(every, "::menu-button:open")} {{
+    background: {p.button_pressed};
+}}
+{_sel(every, "::menu-arrow")} {{
+    image: {_u(g, "menu-chevron")};
+    width: 8px;
+    height: 8px;
+}}
+{_sel(every, "::menu-arrow:disabled")} {{
+    {_img("image", g, "menu-chevron-disabled")}
+}}
+""")
+    return "".join(out)
+
+
+def fields(p: Palette, g) -> str:
+    """Text fields, spin boxes and editable combo boxes: a rounded border only. Never
+    in a window that holds a Processing form (QgsProcessingAlgorithmWidgetBase): any
+    stylesheet border makes Qt paint a field's background from the application
+    palette (qstylesheetstyle.cpp:885, 980-985), and Processing flags an invalid
+    value by turning the field's own palette Base yellow. Every other QGIS cue on
+    fields comes through a widget's own stylesheet (null values, expression errors,
+    form constraints) or palette Text, and survives a border-only rule: no color here,
+    and a background only where Qt would otherwise lose one (disabled fields, which
+    it would paint with the active Base). Fields QGIS made frameless (read-only
+    attribute forms, label-like fields) stay frameless: :no-frame follows setFrame at
+    paint time. Embedded line edits (inside combos and spin boxes) draw nothing of
+    their own; editors inside item views stay opaque, so the cell below never shows
+    through. Spin boxes keep Fusion's size exactly (QgsSpinBox bakes its size hint
+    into a minimum size in its constructor, which would outlive the rule)."""
+    if not (_u(g, "spin-up") and _u(g, "spin-down") and _u(g, "menu-chevron")):
+        return ""  # without arrows a styled spin box or combo would show none
+    lead = "right" if _far_edge() == "left" else "left"  # where text starts
+    return f"""
+/* ---------- fields: text fields, spin boxes, editable combo boxes --------------- */
+QLineEdit, QAbstractSpinBox, QComboBox[editable="true"] {{
+    border: 1px solid {p.field_border};
+    border-radius: 6px;
+    padding: 2px 4px;  /* Fusion's field height */
+}}
+QAbstractSpinBox {{
+    /* Fusion's size hint to the pixel at every font size: the text area may reach
+       under the border (its line edit is transparent), and the 2 px text inset is
+       the 2 px the step buttons give up against Fusion's 14 px; Qt takes the
+       buttons' width off the text area itself */
+    padding: -1px 0px;
+    padding-{lead}: 2px;
+}}
+QLineEdit:focus, QAbstractSpinBox:focus, QComboBox[editable="true"]:focus {{
+    border-color: {p.accent};
+}}
+QLineEdit:disabled, QAbstractSpinBox:disabled, QComboBox[editable="true"]:disabled {{
+    border-color: {p.hairline};
+    background: {p.window};
+}}
+QLineEdit:no-frame, QAbstractSpinBox:no-frame {{
+    border: none;
+    border-radius: 0px;
+    padding: 0px;
+}}
+QAbstractItemView QLineEdit, QAbstractItemView QAbstractSpinBox {{
+    border: none;
+    border-radius: 0px;
+    padding: 0px;
+}}
+QComboBox QLineEdit, QAbstractSpinBox QLineEdit, QComboBox QLineEdit:disabled, QAbstractSpinBox QLineEdit:disabled {{
+    border: none;
+    border-radius: 0px;
+    padding: 0px;
+    background: transparent;
+}}
+QComboBox[editable="true"]::drop-down {{
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 16px;
+    border: none;
+    background: transparent;
+}}
+QComboBox[editable="true"]::down-arrow {{
+    image: {_u(g, "menu-chevron")};
+    width: 8px;
+    height: 8px;
+}}
+QComboBox[editable="true"]::down-arrow:disabled {{
+    {_img("image", g, "menu-chevron-disabled")}
+}}
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{
+    subcontrol-origin: border;
+    width: 12px;
+    border: none;
+    background: transparent;
+}}
+QAbstractSpinBox::up-button {{
+    subcontrol-position: top right;
+}}
+QAbstractSpinBox::down-button {{
+    subcontrol-position: bottom right;
+}}
+QAbstractSpinBox::up-arrow {{
+    image: {_u(g, "spin-up")};
+    width: 8px;
+    height: 5px;
+}}
+QAbstractSpinBox::down-arrow {{
+    image: {_u(g, "spin-down")};
+    width: 8px;
+    height: 5px;
+}}
+QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {{
+    {_img("image", g, "spin-up-disabled")}
+}}
+QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {{
+    {_img("image", g, "spin-down-disabled")}
+}}
+QDateTimeEdit[calendarPopup="true"]::drop-down {{
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    width: 16px;
+    border: none;
+    background: transparent;
+}}
+QDateTimeEdit[calendarPopup="true"]::down-arrow {{
+    image: {_u(g, "menu-chevron")};
+    width: 8px;
+    height: 8px;
+}}
+QDateTimeEdit[calendarPopup="true"]::down-arrow:disabled {{
+    {_img("image", g, "menu-chevron-disabled")}
+}}
+"""
+
+
+def window(p: Palette, m, g, with_boxes: bool = True, with_fields: bool = True) -> str:
+    """Rules for one QGIS window (dialog), set on that window's own stylesheet.
+    with_boxes=False for the layout designer's panels, which stay flat like the
+    main window's; with_fields=False for a window that holds a Processing form."""
     return f"""
 /* cartouche-ui window rules */
 {menus(p, g)}
+{boxes(p) if with_boxes else ""}
+{controls(p, g)}
+{fields(p, g) if with_fields else ""}
 
 /* ---------- options-style sidebars: a source list ---------------------------- */
 QFrame#mOptionsListFrame {{
@@ -450,6 +793,8 @@ QTreeView#mOptionsTreeView {{
 QListWidget#mOptionsListWidget, QTreeView#mOptionsTreeView {{
     background: transparent;
     border: none;
+    border-radius: 0px;
+    padding: 0px;  /* not a box (see boxes()): QGIS sizes the icon-only list to the pixel */
     outline: 0;
     color: {p.text};
     selection-background-color: {p.accent_fill};
@@ -578,6 +923,19 @@ QTabBar::tab:selected {{
 }}
 QTabBar::tab:disabled {{
     color: {p.text3};
+}}
+
+/* ---------- scrolling pages: the window grey under the cards ------------------ */
+/* QGIS's scroll-area pages (Options, Processing parameters, ...) fill their viewport and
+   contents widget with the white window colour of QGIS's palette, which the token
+   palette never reaches (rule 7, review D5): the page came out white, the white cards
+   flat, and the title bar's grey stopped at the page. Only QScrollArea: item views are
+   other QAbstractScrollAreas and keep their base colour. A widget's own sheet wins. */
+QScrollArea {{
+    background: transparent;  /* Qt hands a scroll area's background to its viewport */
+}}
+QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {{
+    background: transparent;
 }}
 
 /* ---------- group boxes: cards (QgsCollapsibleGroupBox keeps its own title rules) */
@@ -849,7 +1207,7 @@ def designer(p: Palette, m, g) -> str:
         f"{DESIGNER} > QStatusBar",
     )
     return f"""
-{scope(window(p, m, g), areas)}
+{scope(window(p, m, g, with_boxes=False), areas)}
 {menus(p, g, DESIGNER)}
 {panels(p, m, g, DESIGNER)}
 {toolbars(p, g, DESIGNER)}

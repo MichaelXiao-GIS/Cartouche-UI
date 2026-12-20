@@ -63,6 +63,22 @@ def _updown(c):  # pop-up button (non-editable combo) arrows, 8 x 10
     return _svg("0 0 8 10", f'<path d="M1.75 3.75L4 1.5L6.25 3.75M1.75 6.25L4 8.5L6.25 6.25" stroke="{c}" stroke-width="1.3"/>')
 
 
+def _spin_up(c):  # spin box step arrows, 8 x 5
+    return _svg("0 0 8 5", f'<path d="M1.5 4L4 1.5L6.5 4" stroke="{c}" stroke-width="1.3"/>')
+
+
+def _spin_down(c):
+    return _svg("0 0 8 5", f'<path d="M1.5 1L4 3.5L6.5 1" stroke="{c}" stroke-width="1.3"/>')
+
+
+def _dots(c):  # a "..." button's glyph, centred (the text "..." sits on the baseline)
+    return _svg("0 0 14 4", f'<circle cx="2" cy="2" r="1.35" fill="{c}"/><circle cx="7" cy="2" r="1.35" fill="{c}"/><circle cx="12" cy="2" r="1.35" fill="{c}"/>')
+
+
+def _folder(c):  # a file-browse "..." button's glyph
+    return _svg("0 0 14 12", f'<path d="M1.6 3.1V9.6c0 .6.4 1 1 1h8.8c.6 0 1-.4 1-1V4.6c0-.6-.4-1-1-1H6.7L5.4 2.1c-.2-.2-.4-.3-.7-.3H2.6c-.6 0-1 .4-1 1z" stroke="{c}" stroke-width="1.2"/>')
+
+
 def _submenu(c):  # 10 px submenu arrow
     return _svg("0 0 10 10", f'<path d="M3.75 2L6.75 5L3.75 8" stroke="{c}" stroke-width="1.4"/>')
 
@@ -108,6 +124,16 @@ def specs(p: Palette) -> dict:
         "menu-chevron": _menu_chevron(p.icon_muted),
         "menu-chevron-on": _menu_chevron(white),
         "updown": _updown(p.icon_muted),
+        "updown-disabled": _updown(p.text3),
+        "menu-chevron-disabled": _menu_chevron(p.text3),
+        "dots": _dots(p.icon_ink),
+        "dots-disabled": _dots(p.text3),
+        "folder": _folder(p.icon_ink),
+        "folder-disabled": _folder(p.text3),
+        "spin-up": _spin_up(p.icon_muted),
+        "spin-down": _spin_down(p.icon_muted),
+        "spin-up-disabled": _spin_up(p.text3),
+        "spin-down-disabled": _spin_down(p.text3),
         "submenu": _submenu(p.text2),
         "submenu-on": _submenu(white),
         "menu-check": _menu_check(p.text),

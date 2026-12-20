@@ -198,7 +198,7 @@ def modal(name, opener, pages=()):
 
 
 def layer_properties():
-    modal("layerprops", lambda: iface.showLayerProperties(layer(), "mOptsPage_Symbology"), pages=(_select_page("mOptsPage_Labels"), _select_page("mOptsPage_Fields")))
+    modal("layerprops", lambda: iface.showLayerProperties(layer(), "mOptsPage_Symbology"), pages=(_select_page("mOptsPage_AttributesForm"), _select_page("mOptsPage_DataDependencies"), _select_page("mOptsPage_SourceFields"), _select_page("mOptsPage_Source")))
 
 
 def _select_page(object_name):
