@@ -29,7 +29,8 @@ from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QDialog, QDo
 from . import diag, glyphs, macos, qss, qss_ui, ribbon_spec, settings, state, tokens
 from .icons import IconProvider
 from .iconswap import IconSwapper
-from .windows import WindowStyler, base_style_is_fusion, window_key
+from .docks import GROUP_WINDOW, DockStyler
+from .windows import WindowStyler, _KeepLineEditLook, base_style_is_fusion, window_key
 from .designer_layout import DesignerLayoutKeeper
 from .designer_ribbon import DesignerRibbons
 from .ribbon import Chrome, RibbonButton, RibbonGroup, _ActionWatcher, alive
@@ -155,6 +156,7 @@ class CartouchePlugin(QObject):
         self.glyphs = {}
         self.swapper = None
         self.windows = None
+        self.docks = None
         self.designer_ribbons = None
         self.designer_keeper = None
         self._menu_actions = []
@@ -355,6 +357,7 @@ class CartouchePlugin(QObject):
                 self._install_icons()
             if styles_windows:
                 self._install_windows()
+                self._install_docks()
         if settings.get("designer_ribbon"):
             self._install_designer_ribbon()
         if self.designer_keeper is not None:
@@ -813,17 +816,17 @@ class CartouchePlugin(QObject):
             p = self.palette
             own_swapper.sidebar_colors = (p.accent_fill or p.accent, p.accent_soft, p.hover)
         m = tokens.current_metrics()
-        # Under another base style (macOS) fields and views keep QGIS's look: a
-        # stylesheet border clears WA_MacShowFocusRect on them, which nothing puts
-        # back after switch-off, and QMacStyle draws native fields with focus rings
-        # anyway (review runtime-focusrect-cleared). Fusion never reads the flag.
+        # Under another base style (macOS) fields, views and buttons keep QGIS's look: a
+        # stylesheet border or box clears WA_MacShowFocusRect on them, which nothing puts
+        # back after switch-off, and QMacStyle then draws no focus ring (reviews
+        # runtime-focusrect-cleared, RT-1). Fusion never reads the flag.
         fusion = base_style_is_fusion()
         styler.start(
             self.palette,
-            qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=fusion),
+            qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=fusion, with_buttons=fusion),
             swapper,
-            designer_css=qss_ui.designer(self.palette, m, self.glyphs),
-            css_processing=qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=False),
+            designer_css=qss_ui.designer(self.palette, m, self.glyphs, with_fields=fusion, with_buttons=fusion),
+            css_processing=qss_ui.window(self.palette, m, self.glyphs, with_boxes=fusion, with_fields=False, with_buttons=fusion),
         )
 
         def on_designer(designer, styler=styler):
@@ -851,6 +854,26 @@ class CartouchePlugin(QObject):
                 self.windows = None
 
         self.journal.push("windows", undo)
+
+    def _install_docks(self):
+        """The panels' controls: Cartouche's rules on each known dock's own sheet, and
+        the levers that let panels of controls fit a narrow dock (docks.py)."""
+        fusion = base_style_is_fusion()  # see _install_windows
+        m = tokens.current_metrics()
+        css = {kind: qss_ui.dock(self.palette, m, self.glyphs, kind, with_fields=fusion, with_boxes=fusion, with_buttons=fusion)
+               for kind in qss_ui.DOCK_KINDS}
+        styler = DockStyler(self.win)
+        styler.fit_enabled = settings.get("fit_docks")
+        self.docks = styler
+        styler.start(css)
+
+        def undo():
+            styler.stop()
+            styler.deleteLater()
+            if self.docks is styler:
+                self.docks = None
+
+        self.journal.push("docks", undo)
 
     def _install_designer_keeper(self):
         keeper = DesignerLayoutKeeper(self.iface, lambda: self.designer_ribbons, lambda: self.windows)
@@ -894,6 +917,10 @@ class CartouchePlugin(QObject):
                 # docks QGIS creates later (helper docks are re-created on every
                 # dock/undock toggle, plugins add their own)
                 self._icons_in_panel(child)
+                if self.docks is not None:
+                    self.docks.consider(child)
+            elif self.docks is not None and child.metaObject().className() == GROUP_WINDOW:
+                self.docks.watch_group(child)  # a tab group of panels dragged out
         except RuntimeError:
             pass
 
@@ -908,11 +935,14 @@ class CartouchePlugin(QObject):
 
     def _install_stylesheet(self):
         win = self.win
-        win.setStyleSheet(self._strip_block(win.styleSheet()) + "\n" + self._cartouche_block())
+        block = self._cartouche_block()
+        with _KeepLineEditLook(win):  # a restyle resets fonts QGIS set on combo line edits
+            win.setStyleSheet(self._strip_block(win.styleSheet()) + "\n" + block)
 
         def undo():
             if alive(win):
-                win.setStyleSheet(self._strip_block(win.styleSheet()))
+                with _KeepLineEditLook(win):
+                    win.setStyleSheet(self._strip_block(win.styleSheet()))
 
         self.journal.push("stylesheet", undo)
 
@@ -928,7 +958,9 @@ class CartouchePlugin(QObject):
                 # the user changed QGIS's font size: rebuild so row heights follow
                 self._schedule_rebuild()
                 return
-            self.win.setStyleSheet(self.win.styleSheet() + "\n" + self._cartouche_block())
+            block = self._cartouche_block()
+            with _KeepLineEditLook(self.win):
+                self.win.setStyleSheet(self.win.styleSheet() + "\n" + block)
 
     # ---------------------------------------------------------- reactions
     def _on_color_scheme_changed(self, *_):

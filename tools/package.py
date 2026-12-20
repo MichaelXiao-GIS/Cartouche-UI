@@ -1,7 +1,10 @@
-"""Build the installable plugin ZIP: dist/cartouche_ui-<version>.zip.
+"""Build the installable plugin ZIP: dist/cartouche_ui-<version>-<edition>.zip.
 
-    python3 tools/package.py            # build and check
-    python3 tools/package.py --check    # checks only, no ZIP
+    python3 tools/package.py                      # the macOS edition: build and check
+    python3 tools/package.py --check              # checks only, no ZIP
+
+The default build uses the macOS metadata. Other editions require an explicit
+metadata file under tools/editions/.
 
 The ZIP holds one top folder, cartouche_ui/, as QGIS's Plugins > Manage and Install
 Plugins > Install from ZIP expects. Left out: Python caches, hidden files (.DS_Store),
@@ -36,10 +39,49 @@ def fail(msg):
     sys.exit(1)
 
 
-def metadata():
-    cp = configparser.ConfigParser(interpolation=None)
+EDITIONS = ("macos", "windows")
+
+
+def edition() -> str:
+    args = sys.argv[1:]
+    if "--edition" in args:
+        i = args.index("--edition")
+        if i + 1 >= len(args) or args[i + 1] not in EDITIONS:
+            fail(f"--edition takes one of {EDITIONS}")
+        return args[i + 1]
+    return "macos"
+
+
+def metadata_text(ed: str) -> str:
+    """metadata.txt for an edition: the source file, with the fields of
+    tools/editions/<edition>.ini (if any) put in place of the source's, each with its
+    continuation lines. Comments and the order of other fields are kept."""
     with open(os.path.join(SRC, "metadata.txt"), encoding="utf-8") as fh:
+        text = fh.read()
+    over = os.path.join(ROOT, "tools", "editions", f"{ed}.ini")
+    if not os.path.exists(over):
+        if ed != "macos":
+            fail(f"The {ed} edition is unavailable. This release supports macOS only.")
+        return text
+    cp = configparser.ConfigParser(interpolation=None)
+    with open(over, encoding="utf-8") as fh:
         cp.read_file(fh)
+    lines = text.split("\n")
+    for key, value in cp["general"].items():
+        new = [f"{key}={value.splitlines()[0]}"] + [f"  {v}" for v in value.splitlines()[1:]]
+        idx = next((i for i, ln in enumerate(lines) if ln.split("=", 1)[0].strip() == key and not ln.startswith((" ", "\t"))), None)
+        if idx is None:
+            fail(f"{over}: {key} is not a field of metadata.txt")
+        end = idx + 1
+        while end < len(lines) and lines[end].startswith((" ", "\t")) and lines[end].strip():
+            end += 1
+        lines[idx:end] = new
+    return "\n".join(lines)
+
+
+def metadata(ed: str = "macos"):
+    cp = configparser.ConfigParser(interpolation=None)
+    cp.read_string(metadata_text(ed))
     if "general" not in cp:
         fail("metadata.txt has no [general] section")
     meta = cp["general"]
@@ -85,9 +127,9 @@ def check(meta, rels):
     return placeholders
 
 
-def build(meta, rels):
+def build(meta, rels, ed):
     os.makedirs(DIST, exist_ok=True)
-    path = os.path.join(DIST, f"{TOP}-{meta['version']}.zip")
+    path = os.path.join(DIST, f"{TOP}-{meta['version']}-{ed}.zip")
     tmp = path + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for d in sorted({os.path.dirname(r) for r in rels if os.path.dirname(r)} | {""}):
@@ -98,6 +140,9 @@ def build(meta, rels):
             info = zipfile.ZipInfo(f"{TOP}/{rel}", STAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
+            if rel == "metadata.txt":
+                zf.writestr(info, metadata_text(ed).encode("utf-8"))
+                continue
             with open(os.path.join(SRC, rel), "rb") as fh:
                 zf.writestr(info, fh.read())
     os.replace(tmp, path)
@@ -117,16 +162,17 @@ def build(meta, rels):
 
 
 def main():
-    meta = metadata()
+    ed = edition()
+    meta = metadata(ed)
     rels = files()
     placeholders = check(meta, rels)
     n_icons = sum(1 for r in rels if r.startswith("icons/") and r.endswith(".svg"))
-    print(f"{meta['name']} {meta['version']}: {len(rels)} files ({n_icons} icons), checks passed")
+    print(f"{meta['name']} {meta['version']} ({ed} edition): {len(rels)} files ({n_icons} icons), checks passed")
     if placeholders:
         print(f"note: metadata.txt has no real {', '.join(placeholders)} (fine for Install from ZIP; plugins.qgis.org needs them)")
     if "--check" in sys.argv[1:]:
         return
-    path, digest, entries = build(meta, rels)
+    path, digest, entries = build(meta, rels, ed)
     size = os.path.getsize(path)
     print(f"wrote {os.path.relpath(path, ROOT)} ({size / 1024 / 1024:.2f} MiB, {entries} entries)\nsha256 {digest}")
 

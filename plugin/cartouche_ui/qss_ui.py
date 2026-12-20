@@ -234,19 +234,7 @@ def panels(p: Palette, m, g, root: str) -> str:
 {_indicators(g, docks, "QTreeView")}
 
 /* ---------- panels: search fields ------------------------------------------ */
-{j('{d} QgsFilterLineEdit[showSearchIcon="true"]')} {{
-    background: {p.hover};
-    color: {p.text};
-    border: 2px solid transparent;
-    border-radius: 12px;
-    padding: 2px 7px;
-    selection-background-color: {p.accent_fill};
-    selection-color: {p.on_accent_fill};
-}}
-{j('{d} QgsFilterLineEdit[showSearchIcon="true"]:focus')} {{
-    background: {p.field};
-    border: 2px solid {p.accent};
-}}
+{_search_fields(p, docks)}
 
 /* ---------- panels: the Layer Styling icon strip (QGIS's dark sidebar rule) ---- */
 {j("{d} QFrame#mOptionsListFrame")} {{
@@ -306,6 +294,29 @@ def panels(p: Palette, m, g, root: str) -> str:
 """
 
 
+def _search_fields(p: Palette, scopes) -> str:
+    """The panels' search fields: a pill. Also part of each dock's own sheet (dock()),
+    which is closer than the main window's and would otherwise draw them as fields."""
+    def sel(suffix=""):
+        return ",\n".join(f'{s} QgsFilterLineEdit[showSearchIcon="true"]{suffix}'.strip() for s in scopes)
+
+    return f"""
+{sel()} {{
+    background: {p.hover};
+    color: {p.text};
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 2px 7px;
+    selection-background-color: {p.accent_fill};
+    selection-color: {p.on_accent_fill};
+}}
+{sel(":focus")} {{
+    background: {p.field};
+    border: 2px solid {p.accent};
+}}
+"""
+
+
 def _indicators(g, scopes, view="QAbstractItemView") -> str:
     """Check boxes inside item views (layer visibility and other check roles)."""
 
@@ -323,6 +334,11 @@ def _indicators(g, scopes, view="QAbstractItemView") -> str:
 {sel(":unchecked:disabled")} {{ {_img("image", g, "check-off-disabled")} }}
 {sel(":checked:disabled")} {{ {_img("image", g, "check-on-disabled")} }}
 {sel(":indeterminate:disabled")} {{ {_img("image", g, "check-mixed-disabled")} }}
+/* the symbol-layer tree hides its partly-checked state on purpose (its own sheet
+   draws nothing there): no glyph either */
+{",".join(f"{s} QTreeView#layersTree::indicator:indeterminate".strip() for s in scopes)} {{
+    image: none;
+}}
 {sel(":unchecked:selected:active")} {{ {_img("image", g, "check-off-inv")} }}
 {sel(":checked:selected:active")} {{ {_img("image", g, "check-on-inv")} }}
 {sel(":indeterminate:selected:active")} {{ {_img("image", g, "check-mixed-inv")} }}
@@ -472,9 +488,12 @@ QAbstractItemView[frameShape="NoFrame"], QTextEdit[frameShape="NoFrame"], QPlain
     border-radius: 0px;
     padding: 0px;
 }}
-/* a combo's pop-up list is NoFrame too: keep the outline menus() gives it */
-QComboBox QAbstractItemView[frameShape="NoFrame"] {{
+/* a combo's pop-up list is a view too (NoFrame, and focused while open): keep the
+   square outline menus() gives it */
+QComboBox QAbstractItemView, QComboBox QAbstractItemView:focus, QComboBox QAbstractItemView[frameShape="NoFrame"] {{
     border: 1px solid {p.menu_border};
+    border-radius: 0px;
+    padding: 0px;
 }}
 """
 
@@ -569,6 +588,12 @@ QComboBox[editable="false"]::down-arrow {{
 }}
 QComboBox[editable="false"]::down-arrow:disabled {{
     {_img("image", g, "updown-disabled")}
+}}
+/* inside a table cell or tree row (Identify Results' format list, attribute-table
+   editors) the cell is the box */
+QAbstractItemView QComboBox[editable="false"] {{
+    border: none;
+    border-radius: 0px;
 }}
 """)
     every = _ellipsis_selectors("file") + _ellipsis_selectors("more")
@@ -703,6 +728,10 @@ QAbstractItemView QLineEdit, QAbstractItemView QAbstractSpinBox {{
     border-radius: 0px;
     padding: 0px;
 }}
+QAbstractItemView QComboBox[editable="true"] {{
+    border: none;
+    border-radius: 0px;
+}}
 QComboBox QLineEdit, QAbstractSpinBox QLineEdit, QComboBox QLineEdit:disabled, QAbstractSpinBox QLineEdit:disabled {{
     border: none;
     border-radius: 0px;
@@ -770,18 +799,9 @@ QDateTimeEdit[calendarPopup="true"]::down-arrow:disabled {{
 """
 
 
-def window(p: Palette, m, g, with_boxes: bool = True, with_fields: bool = True) -> str:
-    """Rules for one QGIS window (dialog), set on that window's own stylesheet.
-    with_boxes=False for the layout designer's panels, which stay flat like the
-    main window's; with_fields=False for a window that holds a Processing form."""
-    return f"""
-/* cartouche-ui window rules */
-{menus(p, g)}
-{boxes(p) if with_boxes else ""}
-{controls(p, g)}
-{fields(p, g) if with_fields else ""}
-
-/* ---------- options-style sidebars: a source list ---------------------------- */
+# ---------- sections of the dialog block (also used by dock()) ------------------
+def _w_sidebars(p: Palette, g) -> str:
+    return f"""/* ---------- options-style sidebars: a source list ---------------------------- */
 QFrame#mOptionsListFrame {{
     background: {p.sidebar};
     border: none;
@@ -839,8 +859,11 @@ QgsFilterLineEdit#mSearchLineEdit:focus {{
     background: {p.field};
     border: 2px solid {p.accent};
 }}
+"""
 
-/* ---------- push buttons ------------------------------------------------------ */
+
+def _w_push_buttons(p: Palette, g) -> str:
+    return f"""/* ---------- push buttons ------------------------------------------------------ */
 /* no min-width/min-height: a stylesheet minimum replaces QGIS's own size limits
    (the expression builder's operator buttons would overlap), and Qt does not give
    the original minimum back when the rule is removed (review F1) */
@@ -896,8 +919,11 @@ QPushButton::menu-indicator {{
     height: 8px;
     right: 4px;
 }}
+"""
 
-/* ---------- tabs: the ribbon's underline -------------------------------------- */
+
+def _w_tabs(p: Palette, g) -> str:
+    return f"""/* ---------- tabs: the ribbon's underline -------------------------------------- */
 QTabWidget::pane {{
     background: {p.card};
     border: 1px solid {p.hairline};
@@ -924,21 +950,27 @@ QTabBar::tab:selected {{
 QTabBar::tab:disabled {{
     color: {p.text3};
 }}
+"""
 
-/* ---------- scrolling pages: the window grey under the cards ------------------ */
+
+def _w_scroll_pages(p: Palette, g) -> str:
+    return """/* ---------- scrolling pages: the window grey under the cards ------------------ */
 /* QGIS's scroll-area pages (Options, Processing parameters, ...) fill their viewport and
    contents widget with the white window colour of QGIS's palette, which the token
    palette never reaches (rule 7, review D5): the page came out white, the white cards
    flat, and the title bar's grey stopped at the page. Only QScrollArea: item views are
    other QAbstractScrollAreas and keep their base colour. A widget's own sheet wins. */
-QScrollArea {{
+QScrollArea {
     background: transparent;  /* Qt hands a scroll area's background to its viewport */
-}}
-QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {{
+}
+QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {
     background: transparent;
-}}
+}
+"""
 
-/* ---------- group boxes: cards (QgsCollapsibleGroupBox keeps its own title rules) */
+
+def _w_group_boxes(p: Palette, g) -> str:
+    return f"""/* ---------- group boxes: cards (QgsCollapsibleGroupBox keeps its own title rules) */
 QGroupBox {{
     background: {p.card};
     border: 1px solid {p.hairline};
@@ -962,14 +994,20 @@ QGroupBox::indicator:unchecked {{ {_img("image", g, "check-off")} }}
 QGroupBox::indicator:checked {{ {_img("image", g, "check-on")} }}
 QGroupBox::indicator:unchecked:disabled {{ {_img("image", g, "check-off-disabled")} }}
 QGroupBox::indicator:checked:disabled {{ {_img("image", g, "check-on-disabled")} }}
+"""
 
-/* ---------- tree disclosure: the panels' chevrons ----------------------------- */
+
+def _w_disclosure(p: Palette, g) -> str:
+    return f"""/* ---------- tree disclosure: the panels' chevrons ----------------------------- */
 QTreeView::branch:has-children:closed {{ {_img("image", g, "branch-closed")} border-image: none; }}
 QTreeView::branch:has-children:open {{ {_img("image", g, "branch-open")} border-image: none; }}
 QTreeView::branch:has-children:closed:selected:active {{ {_img("image", g, "branch-closed-on")} }}
 QTreeView::branch:has-children:open:selected:active {{ {_img("image", g, "branch-open-on")} }}
+"""
 
-/* ---------- table and tree headers ------------------------------------------- */
+
+def _w_headers(p: Palette, g) -> str:
+    return f"""/* ---------- table and tree headers ------------------------------------------- */
 QHeaderView::section {{
     background: {p.window};
     color: {p.text2};
@@ -985,8 +1023,11 @@ QTableCornerButton::section {{
     border-right: 1px solid {p.hairline};
     border-bottom: 1px solid {p.hairline};
 }}
+"""
 
-/* ---------- check boxes and radio buttons ------------------------------------ */
+
+def _w_checks(p: Palette, g) -> str:
+    return f"""/* ---------- check boxes and radio buttons ------------------------------------ */
 QCheckBox {{
     spacing: 6px;
 }}
@@ -1008,8 +1049,11 @@ QRadioButton::indicator:checked {{ {_img("image", g, "radio-on")} }}
 QRadioButton::indicator:unchecked:disabled {{ {_img("image", g, "radio-off-disabled")} }}
 QRadioButton::indicator:checked:disabled {{ {_img("image", g, "radio-on-disabled")} }}
 {_indicators(g, ("",), "QAbstractItemView")}
+"""
 
-/* ---------- sliders and progress bars ---------------------------------------- */
+
+def _w_sliders(p: Palette, g) -> str:
+    return f"""/* ---------- sliders and progress bars ---------------------------------------- */
 QSlider::groove:horizontal {{
     height: 4px;
     background: {p.track};
@@ -1055,17 +1099,24 @@ QProgressBar::chunk {{
     background: {p.accent};
     border-radius: 4px;
 }}
+"""
 
-/* ---------- Processing help: QGIS bakes grey text (#555/#666) meant for a light
+
+def _w_processing_help(p: Palette, g) -> str:
+    return f"""/* ---------- Processing help: QGIS bakes grey text (#555/#666) meant for a light
    background, which fails contrast on dark (2.2-2.9:1): keep it on light paper --- */
 QTextBrowser#textShortHelp {{
     background: #FCFCFD;
+    color: #1F2328;  /* the paper is light in both appearances: so is QGIS's uncoloured text */
     border: 1px solid {p.hairline};
     border-radius: 8px;
     padding: 4px;
 }}
+"""
 
-/* ---------- scroll bars -------------------------------------------------------- */
+
+def _w_scrollbars(p: Palette, g) -> str:
+    return f"""/* ---------- scroll bars -------------------------------------------------------- */
 {_scrollbars(p, ("",))}
 /* the help paper is light in both appearances: light-mode thumbs there */
 QTextBrowser#textShortHelp QScrollBar::handle:vertical, QTextBrowser#textShortHelp QScrollBar::handle:horizontal {{
@@ -1073,8 +1124,155 @@ QTextBrowser#textShortHelp QScrollBar::handle:vertical, QTextBrowser#textShortHe
 }}
 QTextBrowser#textShortHelp QScrollBar::handle:vertical:hover, QTextBrowser#textShortHelp QScrollBar::handle:horizontal:hover {{
     background: rgba(31,35,40,0.50);
+}}"""
+
+
+_CHECK_SPACING = ("QCheckBox {\n    spacing: 6px;\n}\n", "QRadioButton {\n    spacing: 6px;\n}\n")
+
+
+def _without_button_boxes(css: str) -> str:
+    """Leave out the check and radio button spacing: under a base style other than Fusion
+    (macOS), any box on a button clears WA_MacShowFocusRect, which nothing restores, and
+    QMacStyle then draws no focus ring on it, also after switch-off (review RT-1)."""
+    for block in _CHECK_SPACING:
+        css = css.replace(block, "")
+    return css
+
+
+def window(p: Palette, m, g, with_boxes: bool = True, with_fields: bool = True, with_buttons: bool = True) -> str:
+    """Rules for one QGIS window (dialog), set on that window's own stylesheet.
+    with_boxes=False for the layout designer's panels, which stay flat like the
+    main window's; with_fields=False for a window that holds a Processing form;
+    with_buttons=False under a base style other than Fusion (no push-button rules,
+    see _without_button_boxes)."""
+    if not with_buttons:
+        return _without_button_boxes(window(p, m, g, with_boxes, with_fields).replace(_w_push_buttons(p, g), ""))
+    return f"""
+/* cartouche-ui window rules */
+{menus(p, g)}
+{boxes(p) if with_boxes else ""}
+{controls(p, g)}
+{fields(p, g) if with_fields else ""}
+
+{_w_sidebars(p, g)}
+{_w_push_buttons(p, g)}
+{_w_tabs(p, g)}
+{_w_scroll_pages(p, g)}
+{_w_group_boxes(p, g)}
+{_w_disclosure(p, g)}
+{_w_headers(p, g)}
+{_w_checks(p, g)}
+{_w_sliders(p, g)}
+{_w_processing_help(p, g)}
+{_w_scrollbars(p, g)}
+"""
+
+
+DOCK_KINDS = ("form", "panel", "processing")
+_TAB_HOVER = """QTabBar::tab:hover {{
+    color: {text};
 }}
 """
+# QPushButtons that QGIS gives a menu (no property says so): room for the chevron
+_MENU_PUSH_BUTTONS = ("btnAdvanced", "btnRefineRule", "btnShare", "btnManageGroups", "btnAddItem")
+
+
+def _dock_push_buttons(p: Palette, g) -> str:
+    far = _far_edge()
+    menu_buttons = ", ".join(f"QPushButton#{n}" for n in _MENU_PUSH_BUTTONS)
+    return f"""/* ---------- push buttons in panels: compact, with an edge -------------------- */
+/* Panel content often lets the main window's chrome show through, close to the button
+   colour: the edge keeps buttons visible. Compact padding: panels are narrow. No min-width
+   (review F1) and no :hover: Qt would switch on mouse tracking for good on these
+   long-lived widgets, and macOS push buttons have no hover state. */
+QPushButton {{
+    background: {p.button};
+    color: {p.text};
+    border: 1px solid {p.field_border};
+    border-radius: 10px;
+    padding: 3px 4px;
+}}
+QDialogButtonBox QPushButton {{
+    padding: 3px 10px;
+}}
+QPushButton:pressed, QPushButton:checked {{
+    background: {p.button_pressed};
+}}
+QPushButton:default {{
+    background: {p.accent_fill};
+    border-color: {p.accent_fill};
+    color: {p.on_accent_fill};
+}}
+QPushButton:focus {{
+    border-color: {p.accent};
+}}
+QPushButton:disabled {{
+    background: transparent;
+    border-color: {p.hairline};
+    color: {p.text3};
+}}
+QPushButton:flat {{
+    background: transparent;
+    border-color: transparent;
+}}
+QPushButton::menu-indicator {{
+    {_img("image", g, "menu-chevron")}
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    width: 8px;
+    height: 8px;
+    right: 4px;
+}}
+{menu_buttons} {{
+    padding-{far}: 14px;
+}}
+"""
+
+
+def dock(p: Palette, m, g, kind: str = "panel", with_fields: bool = True, with_boxes: bool = True, with_buttons: bool = True) -> str:
+    """Rules for one dock widget of the main window, set on that dock's OWN stylesheet
+    (docks.py), so they are closer than the main window's panels() rules and the
+    variant is chosen per dock:
+
+    * "form": panels of controls (Layer Styling, Temporal Controller, GPS, Advanced
+      Digitizing...): everything below plus rounded boxes for the lists, tables and
+      text areas nested in them;
+    * "panel": panels that are mostly one list (Layers, Browser, Processing Toolbox,
+      Identify Results...): their main view stays flat (panels());
+    * "processing": a docked Processing algorithm form: no field rules, so QGIS's
+      yellow invalid-value cue (a palette change) keeps showing (rule 7).
+
+    Push buttons are compact and edged, group boxes are compact cards, tabs carry no
+    :hover rule (dock widgets live for the whole session). The panels' search pills
+    are repeated here, or the field rules would win over them."""
+    form = kind == "form"
+    parts = [f"/* cartouche-ui dock rules: {kind} */"]
+    if form and with_boxes:
+        parts.append(boxes(p))
+        parts.append("""/* not a box: Layer Styling's icon strip (panels() draws it) */
+QListWidget#mOptionsListWidget {
+    border: none;
+    border-radius: 0px;
+    padding: 0px;
+}
+""")
+    parts.append(controls(p, g))
+    if with_fields and kind != "processing":
+        parts.append(fields(p, g))
+        parts.append("/* the panels' search fields stay pills */" + _search_fields(p, ("",)))
+    if with_buttons:
+        parts.append(_dock_push_buttons(p, g))
+    parts.append(_w_tabs(p, g).replace(_TAB_HOVER.format(text=p.text), ""))
+    parts.append(_w_group_boxes(p, g) + "QGroupBox {\n    padding: 2px;  /* compact cards in narrow panels */\n}\n")
+    parts.append(_w_headers(p, g))
+    # panel tables are narrow and QGIS stretches their columns to fit: a bold label with
+    # wide padding would be cut at both ends (review cues-3)
+    parts.append("QHeaderView::section {\n    padding: 3px 3px;\n    font-weight: normal;\n}\n")
+    parts.append(_w_checks(p, g) if with_buttons else _without_button_boxes(_w_checks(p, g)))
+    parts.append(_w_sliders(p, g))
+    if kind == "processing":
+        parts.append(_w_processing_help(p, g))
+    return "\n".join(parts)
 
 
 def toolbars(p: Palette, g, root: str) -> str:
@@ -1194,7 +1392,7 @@ def scope(css: str, prefixes, keep=("QToolTip",)) -> str:
     return "\n".join(out)
 
 
-def designer(p: Palette, m, g) -> str:
+def designer(p: Palette, m, g, with_fields: bool = True, with_buttons: bool = True) -> str:
     """The Print Layout (and report) designer: a QGIS main window of its own. Its
     panels, toolbars and status bar get the main window's treatment, and the
     controls inside its panels (Item Properties, Atlas, ...) the dialog rules,
@@ -1207,7 +1405,7 @@ def designer(p: Palette, m, g) -> str:
         f"{DESIGNER} > QStatusBar",
     )
     return f"""
-{scope(window(p, m, g, with_boxes=False), areas)}
+{scope(window(p, m, g, with_boxes=False, with_fields=with_fields, with_buttons=with_buttons), areas)}
 {menus(p, g, DESIGNER)}
 {panels(p, m, g, DESIGNER)}
 {toolbars(p, g, DESIGNER)}

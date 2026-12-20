@@ -13,7 +13,8 @@ DEFAULTS = {
     "ribbon_collapsed": False,
     "last_tab": "home",
     "modern_icons": True,  # Cartouche icons in menus, panels and dialogs
-    "style_windows": True,  # restyle dialogs and other QGIS windows
+    "style_windows": True,  # restyle dialogs and other QGIS windows (and the panels' controls)
+    "fit_docks": True,  # let panels of controls (Layer Styling...) fit a narrow dock
     "shown_toolbars": "",  # comma-separated toolbars the user turned back on while Cartouche was active
     "designer_ribbon": True,  # a ribbon in the Print Layout and report designer
     "designer_last_tab": "home",

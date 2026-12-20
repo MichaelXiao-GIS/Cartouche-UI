@@ -34,7 +34,7 @@ import sys
 
 from qgis.gui import QgsGui
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSlot
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QGuiApplication, QPalette
 from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QApplication, QComboBox, QDialog, QProxyStyle, QWidget
 
@@ -719,7 +719,8 @@ class _WindowFilter(QObject):
         self._key = key
         w.destroyed.connect(self._gone)
 
-    def _gone(self, *_):
+    @pyqtSlot()
+    def _gone(self):
         self._styler.forget(self._key)
 
     def eventFilter(self, obj, event):  # noqa: N802 - Qt override

@@ -25,11 +25,28 @@ import re
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import QByteArray, QDataStream, QIODevice, QObject, QRect, QRectF, Qt, QTimer
 from qgis.PyQt.QtGui import QAction, QColor, QIcon, QPainter
-from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QListView, QStyle, QStyledItemDelegate, QStyleOptionViewItem
+from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QListView, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolButton
 
 RESOURCE = ":/images/themes/default/"
 MAP_FILE = os.path.join(os.path.dirname(__file__), "icon_map.json")
 
+
+
+def set_icon(obj, icon):
+    """obj.setIcon(icon), keeping a disable QGIS set on a tool button itself: an action's
+    icon change makes each QToolButton showing it as its default action copy the action's
+    enabled state (QToolButton::actionEvent -> setDefaultAction), which would re-enable
+    the snapping buttons QGIS greys out while snapping is off (review cues-1)."""
+    held = []
+    if isinstance(obj, QAction):
+        try:
+            held = [o for o in obj.associatedObjects()
+                    if isinstance(o, QToolButton) and o.defaultAction() is obj and o.testAttribute(Qt.WidgetAttribute.WA_ForceDisabled)]
+        except (AttributeError, RuntimeError):
+            held = []
+    obj.setIcon(icon)
+    for o in held:
+        o.setEnabled(False)
 
 def alive(obj) -> bool:
     try:
@@ -164,7 +181,7 @@ class IconSwapper(QObject):
         if ours is None:
             return False
         self._objects[id(obj)] = (obj, QIcon(current), ours.cacheKey())
-        obj.setIcon(ours)
+        set_icon(obj, ours)
         if isinstance(obj, QAction) and id(obj) not in self._watched:
             # QGIS re-assigns some icons at runtime (Add Feature on layer change,
             # status bar buttons, ...): follow it
@@ -208,7 +225,7 @@ class IconSwapper(QObject):
             return
         o, original, ours_key = rec
         if alive(o) and o.icon().cacheKey() == ours_key:
-            o.setIcon(original)
+            set_icon(o, original)
 
     def sweep(self, root):
         """Put QGIS's icon back on any object under root that still shows a Cartouche
@@ -228,7 +245,7 @@ class IconSwapper(QObject):
                 if ck in self._ours and ck in self._orig_by_ours:
                     if isinstance(o, QAbstractButton) and getattr(o, "defaultAction", None) and o.defaultAction() is not None:
                         continue
-                    o.setIcon(self._orig_by_ours[ck])
+                    set_icon(o, self._orig_by_ours[ck])
             except RuntimeError:
                 continue
 
@@ -250,7 +267,7 @@ class IconSwapper(QObject):
             o, original, ours_key = rec
             try:
                 if alive(o) and o.icon().cacheKey() == ours_key:
-                    o.setIcon(original)
+                    set_icon(o, original)
             except RuntimeError:
                 pass
         self._objects.clear()
@@ -321,7 +338,7 @@ class IconSwapper(QObject):
                 if owned:
                     ours = self.cartouche_for(act.icon())
                     if ours is not None:
-                        act.setIcon(ours)
+                        set_icon(act, ours)
                 else:
                     self.swap(act)
                 sub = act.menu()

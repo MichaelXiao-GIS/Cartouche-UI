@@ -6,6 +6,7 @@
 #   tools/run_qgis.sh cycle <label>                           # on/off/unload reversibility test
 #   tools/run_qgis.sh behave <label>                          # review-fix behaviour test (Cartouche on)
 #   tools/run_qgis.sh windows <label>                         # capture dialogs, Processing, menus (Cartouche on)
+#   tools/run_qgis.sh docks <label> [width]                   # docked panels: fit, cues, on/off (stock first)
 #   tools/run_qgis.sh designer <label>                        # build a layout, open the layout designer, dump + capture
 #   tools/run_qgis.sh open                                    # interactive session
 #
@@ -32,6 +33,13 @@ case "$mode" in
     python3 "$ROOT/tools/set_profile_value.py" "$PROFILES/profiles/$PROFILE/qgis.org/QGIS4.ini" cartouche_ui enabled false
     exec "$EXE" --profiles-path "$PROFILES" --profile "$PROFILE" --nologo --noversioncheck \
       --code "$ROOT/tools/qgis_cycle.py" --py-args "$ROOT/screenshots" "$label" "$@" --
+    ;;
+  docks)
+    # starts with Cartouche off (stock), then on, off, on: see tools/qgis_docks.py
+    label="${1:-docks}"; shift || true
+    python3 "$ROOT/tools/set_profile_value.py" "$PROFILES/profiles/$PROFILE/qgis.org/QGIS4.ini" cartouche_ui enabled false
+    exec "$EXE" --profiles-path "$PROFILES" --profile "$PROFILE" --nologo --noversioncheck ${=QGIS_ARGS:-} \
+      --code "$ROOT/tools/qgis_docks.py" --py-args "$ROOT/screenshots" "$label" "$@" --
     ;;
   behave)
     label="${1:-behave}"; shift || true
