@@ -1,4 +1,4 @@
-"""Cartouche UI plugin: applies and removes the modern macOS presentation layer.
+"""Cartouche UI plugin: applies and removes the modern presentation layer (macOS, Windows).
 
 Design rules (see docs/ARCHITECTURE.md):
 
@@ -8,7 +8,8 @@ Design rules (see docs/ARCHITECTURE.md):
    reverse order on unload, on "Use Cartouche UI" being switched off, and when an
    apply step fails half way.
 3. Fail safe. Any error while applying rolls Cartouche back for the session and
-   leaves stock QGIS running. Holding Option at startup skips Cartouche once.
+   leaves stock QGIS running. Holding Option (Windows: Shift or Alt) at startup
+   skips Cartouche once.
 4. No trace after removal. QGIS saves the window layout before it unloads
    plugins at quit, so Cartouche re-saves a clean layout (its toolbars restored,
    its ribbon removed) from unload(); removing the plugin folder therefore never
@@ -16,7 +17,6 @@ Design rules (see docs/ARCHITECTURE.md):
 """
 
 import os
-import sys
 import traceback
 
 from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings
@@ -26,7 +26,7 @@ from qgis.PyQt.QtCore import QByteArray, QEvent, QObject, Qt, QTimer
 from qgis.PyQt.QtGui import QAction, QGuiApplication
 from qgis.PyQt.QtWidgets import QAbstractButton, QAbstractItemView, QDialog, QDockWidget, QHBoxLayout, QToolBar, QToolButton, QWidget, QWidgetAction
 
-from . import diag, glyphs, macos, qss, qss_ui, ribbon_spec, settings, state, tokens
+from . import diag, glyphs, macos, os_support, qss, qss_ui, ribbon_spec, settings, state, tokens, winbar
 from .icons import IconProvider
 from .iconswap import IconSwapper
 from .docks import GROUP_WINDOW, DockStyler
@@ -38,7 +38,14 @@ from .ribbon import Chrome, RibbonButton, RibbonGroup, _ActionWatcher, alive
 TAG = "Cartouche UI"
 QSS_BEGIN = "/* cartouche-ui:begin */"
 QSS_END = "/* cartouche-ui:end */"
-TITLEBAR_HINTS = Qt.WindowType.ExpandedClientAreaHint | Qt.WindowType.NoTitleBarBackgroundHint
+
+
+def _titlebar_hints():
+    """Qt 6.9's ExpandedClientAreaHint | NoTitleBarBackgroundHint (macOS only). Read when
+    needed, not at import: on an older Qt the module must still load (review F02)."""
+    ex = getattr(Qt.WindowType, "ExpandedClientAreaHint", None)
+    nb = getattr(Qt.WindowType, "NoTitleBarBackgroundHint", None)
+    return ex | nb if ex is not None and nb is not None else None
 
 # QGIS's own special-purpose toolbars: left exactly as the user has them.
 KEEP_TOOLBARS = {
@@ -166,6 +173,7 @@ class CartouchePlugin(QObject):
         self._restored_visible = set()  # toolbars the last rollback showed again
         self._ribbon_joined_row = False  # the ribbon joined one of QGIS's empty top rows
         self._legacy_warned = False
+        self._contrast_logged = False
         self._user_toolbars = set()  # toolbars the user toggled while Cartouche was on
         self._safe_mode = False
         self._absorbed = set()
@@ -175,7 +183,7 @@ class CartouchePlugin(QObject):
     # ------------------------------------------------------------------ QGIS API
     def initGui(self):  # noqa: N802 - QGIS plugin API
         self.win = self.iface.mainWindow()
-        self._safe_mode = bool(QGuiApplication.queryKeyboardModifiers() & Qt.KeyboardModifier.AltModifier)
+        self._safe_mode = os_support.safe_mode_held(QGuiApplication.queryKeyboardModifiers())
 
         self.toggle_action = QAction("Use Cartouche UI", self.win)
         self.toggle_action.setObjectName("mActionCartoucheToggle")
@@ -198,16 +206,17 @@ class CartouchePlugin(QObject):
         except AttributeError:
             pass
 
-        if sys.platform != "darwin":
-            # scope of this project: the macOS UI only
+        if not os_support.supported():
+            # scope of this project: QGIS on macOS and Windows
             self.toggle_action.setEnabled(False)
-            log("Cartouche UI is designed for QGIS on macOS; it stays inactive on this platform.")
+            log("Cartouche UI is designed for QGIS on macOS and Windows; it stays inactive on this platform.")
             return
         settings.migrate_legacy()  # settings saved under the earlier name, Contour UI
         self._recover_saved_state()
         if self._safe_mode:
-            log("Option key held at startup: Cartouche UI skipped for this session.")
-            QTimer.singleShot(2000, lambda: self._notify("Cartouche UI was skipped for this session (Option key held at startup).", Qgis.MessageLevel.Info))
+            key = os_support.safe_mode_key()
+            log(f"{key} key held at startup: Cartouche UI skipped for this session.")
+            QTimer.singleShot(2000, lambda: self._notify(f"Cartouche UI was skipped for this session ({key} key held at startup).", Qgis.MessageLevel.Info))
             return
         if settings.get("enabled"):
             self._apply_when_ready()
@@ -268,7 +277,13 @@ class CartouchePlugin(QObject):
             self._defer("apply", 5000, self.apply)
 
     def apply(self):
-        if self.active or not alive(self.win) or not settings.get("enabled") or sys.platform != "darwin":
+        if self.active or not alive(self.win) or not settings.get("enabled") or not os_support.supported():
+            return
+        if tokens.windows_contrast_theme():
+            # forced colours the user chose for accessibility: never paint over them
+            if not self._contrast_logged:
+                self._contrast_logged = True
+                log("A Windows contrast theme is on: Cartouche UI stays off while it is.")
             return
         if _legacy_copy_loaded():
             # two copies would put two ribbons on one window
@@ -341,7 +356,9 @@ class CartouchePlugin(QObject):
             self._absorb_plugin_toolbars()
         self._install_cartouche_actions()
         self.chrome.keep_shortcuts(self._ribbon_actions())
-        if settings.get("seamless_titlebar"):
+        if os_support.is_windows():
+            self._install_caption()  # the title row lives in the tab row (Chrome)
+        elif settings.get("seamless_titlebar"):
             self._install_titlebar()
         else:
             self.chrome.title_row.set_inset(10)
@@ -581,9 +598,27 @@ class CartouchePlugin(QObject):
         page.add_group(group)
 
     # ---- unified title row ----------------------------------------------------
+    def _install_caption(self):
+        """Windows 11: the main window's title bar takes the ribbon's colour (DWM caption
+        colour), and gets Windows' own back on undo. Windows 10: nothing to do."""
+        # a new native window (WinIdChange) makes the watcher rebuild, which sets it again
+        win = self.win
+        # only where Windows' caption buttons will match (dark glyphs on a light bar or
+        # the reverse); otherwise the title bar stays as Windows draws it (review RW-2)
+        done = winbar.frame_matches(self.palette.dark) and winbar.set_caption(win, self.palette.chrome, self.palette.text)
+
+        def undo():
+            if done and alive(win):
+                winbar.reset_caption(win)
+
+        self.journal.push("caption", undo)
+
     def _install_titlebar(self):
         win, bar, chrome = self.win, self.bar, self.chrome
+        hints = _titlebar_hints()
         handle = win.windowHandle()
+        if hints is None:  # Qt < 6.9: keep the native title bar
+            handle = None
         if handle is None:
             chrome.title_row.set_inset(10)
             chrome.title_row.set_height(34)
@@ -594,7 +629,7 @@ class CartouchePlugin(QObject):
         def on():
             if st["on"] or not alive(win) or win.windowHandle() is None:
                 return
-            flags = win.windowFlags() | TITLEBAR_HINTS
+            flags = win.windowFlags() | hints
             win.overrideWindowFlags(flags)
             win.windowHandle().setFlags(flags)
             win.setAttribute(Qt.WidgetAttribute.WA_ContentsMarginsRespectsSafeArea, False)
@@ -614,7 +649,7 @@ class CartouchePlugin(QObject):
                 macos.set_title_hidden(win, False)
                 st["title_hidden"] = False
             win.setAttribute(Qt.WidgetAttribute.WA_ContentsMarginsRespectsSafeArea, respected)
-            restored = win.windowFlags() & ~TITLEBAR_HINTS
+            restored = win.windowFlags() & ~hints
             win.overrideWindowFlags(restored)
             if win.windowHandle() is not None:
                 win.windowHandle().setFlags(restored)
@@ -905,6 +940,16 @@ class CartouchePlugin(QObject):
         # journalled before start(): a failure half-way still takes every ribbon away
         self.journal.push("designer ribbon", undo)
         ribbons.start(self.palette, self.icons, self.glyphs)
+        if os_support.is_windows() and self.windows is not None:
+            # designers open before this step were coloured while no ribbon was expected
+            # (the window grey): give their title bars the ribbon's colour (review PKG-4)
+            try:
+                for d in self.iface.openLayoutDesigners():
+                    w = d.window()
+                    if alive(w) and ribbons.expects_ribbon(w):
+                        self.windows.retint(window_key(w))
+            except Exception:  # noqa: BLE001
+                pass
 
     def _on_child_polished(self, child):
         if not self.active:
@@ -967,9 +1012,24 @@ class CartouchePlugin(QObject):
         if self.active and settings.get("appearance") == "auto":
             self._schedule_rebuild()
             _refresh_theme_dependents()
+        elif self.active and tokens.windows_contrast_theme():
+            self._schedule_rebuild()  # a contrast theme came on (Qt < 6.10 reports it here): step aside
+        else:
+            self._back_after_contrast()
 
     def _on_contrast_changed(self, *_):
-        self._schedule_rebuild()
+        if self.active:
+            self._schedule_rebuild()
+        else:
+            self._back_after_contrast()
+
+    def _back_after_contrast(self):
+        """Windows: a contrast theme kept Cartouche off and has been turned off again
+        (review RW-4). Never on macOS: windows_contrast_theme() is False there."""
+        if (self._contrast_logged and os_support.is_windows() and not tokens.windows_contrast_theme()
+                and settings.get("enabled") and not self._safe_mode and alive(self.win)):
+            self._contrast_logged = False
+            self._defer("apply", 150, self.apply)
 
     def _schedule_rebuild(self):
         if self.active:

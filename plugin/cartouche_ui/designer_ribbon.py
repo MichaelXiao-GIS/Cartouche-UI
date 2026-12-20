@@ -310,7 +310,7 @@ class AtlasPageStandIn(QComboBox):
 # ---------------------------------------------------------------------------
 class DesignerChrome(Chrome):
     """The ribbon of one designer: pill, tabs, quick access in the tab row, pages.
-    No title row: the designer keeps its native macOS title bar."""
+    No title row: the designer keeps its native title bar."""
 
     def __init__(self, designer, icons, kind: str, parent=None):
         QWidget.__init__(self, parent)

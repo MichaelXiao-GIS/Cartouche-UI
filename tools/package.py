@@ -1,10 +1,12 @@
 """Build the installable plugin ZIP: dist/cartouche_ui-<version>-<edition>.zip.
 
     python3 tools/package.py                      # the macOS edition: build and check
+    python3 tools/package.py --edition windows    # the Windows edition
     python3 tools/package.py --check              # checks only, no ZIP
 
-The default build uses the macOS metadata. Other editions require an explicit
-metadata file under tools/editions/.
+Both editions hold the same code (it adapts to the platform it runs on) under the same
+plugin ID, so installing one replaces the other. They differ in metadata.txt only: the
+Windows edition takes the fields in tools/editions/windows.ini in place of the source's.
 
 The ZIP holds one top folder, cartouche_ui/, as QGIS's Plugins > Manage and Install
 Plugins > Install from ZIP expects. Left out: Python caches, hidden files (.DS_Store),
@@ -61,15 +63,16 @@ def metadata_text(ed: str) -> str:
     over = os.path.join(ROOT, "tools", "editions", f"{ed}.ini")
     if not os.path.exists(over):
         if ed != "macos":
-            fail(f"The {ed} edition is unavailable. This release supports macOS only.")
+            fail(f"Missing metadata for {ed}: {over}")
         return text
     cp = configparser.ConfigParser(interpolation=None)
+    cp.optionxform = str  # keep camelCase field names (qgisMinimumVersion...)
     with open(over, encoding="utf-8") as fh:
         cp.read_file(fh)
     lines = text.split("\n")
     for key, value in cp["general"].items():
         new = [f"{key}={value.splitlines()[0]}"] + [f"  {v}" for v in value.splitlines()[1:]]
-        idx = next((i for i, ln in enumerate(lines) if ln.split("=", 1)[0].strip() == key and not ln.startswith((" ", "\t"))), None)
+        idx = next((i for i, ln in enumerate(lines) if ln.split("=", 1)[0].strip().lower() == key.lower() and not ln.startswith((" ", "\t"))), None)
         if idx is None:
             fail(f"{over}: {key} is not a field of metadata.txt")
         end = idx + 1
@@ -80,8 +83,18 @@ def metadata_text(ed: str) -> str:
 
 
 def metadata(ed: str = "macos"):
+    text = metadata_text(ed)
+    # read it the way QGIS does (configparser with its default interpolation): a stray
+    # '%' would make QGIS's plugin manager show an empty About
+    strict = configparser.ConfigParser()
+    try:
+        strict.read_string(text)
+        for k in strict["general"]:
+            strict.get("general", k)
+    except (configparser.Error, KeyError) as exc:
+        fail(f"QGIS could not read the {ed} metadata.txt: {exc}")
     cp = configparser.ConfigParser(interpolation=None)
-    cp.read_string(metadata_text(ed))
+    cp.read_string(text)
     if "general" not in cp:
         fail("metadata.txt has no [general] section")
     meta = cp["general"]
@@ -98,7 +111,7 @@ def files():
         for f in sorted(filenames):
             if f.startswith(".") or f.endswith((".pyc", ".pyo")) or SYNC_COPY.search(f):
                 continue
-            rel = os.path.relpath(os.path.join(dirpath, f), SRC)
+            rel = os.path.relpath(os.path.join(dirpath, f), SRC).replace(os.sep, "/")
             if rel in DEV_ONLY:
                 continue
             out.append(rel)
@@ -145,6 +158,13 @@ def build(meta, rels, ed):
                 continue
             with open(os.path.join(SRC, rel), "rb") as fh:
                 zf.writestr(info, fh.read())
+    if os.path.exists(path) and "--force" not in sys.argv[1:]:
+        with open(path, "rb") as a, open(tmp, "rb") as b:
+            same = a.read() == b.read()
+        if not same:
+            os.remove(tmp)
+            fail(f"{os.path.relpath(path, ROOT)} exists with other content: bump the version in metadata.txt "
+                 "(a delivered build keeps its name), or pass --force to replace it")
     os.replace(tmp, path)
     with open(path, "rb") as fh:
         digest = hashlib.sha256(fh.read()).hexdigest()

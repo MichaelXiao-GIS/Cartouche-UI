@@ -7,8 +7,8 @@ PREFIX = "cartouche_ui/"
 DEFAULTS = {
     "enabled": True,  # master switch
     "appearance": "auto",  # auto | light | dark
-    "seamless_titlebar": True,  # title row drawn under a transparent macOS title bar
-    "search_in_titlebar": True,  # move the QGIS Locator into the title row
+    "seamless_titlebar": True,  # title row drawn under a transparent macOS title bar (macOS only)
+    "search_in_titlebar": True,  # move the QGIS Locator into the title row (Windows: off by default, see get)
     "absorb_plugin_toolbars": True,  # mirror plain plugin toolbars into the Plugins tab
     "ribbon_collapsed": False,
     "last_tab": "home",
@@ -59,8 +59,17 @@ def set_set(key: str, values) -> None:
     set(key, ",".join(sorted(v for v in values if v)))
 
 
+# defaults that differ on Windows: the title row shares the tab row there, with no
+# room to spare for QGIS's search field, which stays in the status bar
+WINDOWS_DEFAULTS = {"search_in_titlebar": False}
+
+
 def get(key: str):
     default = DEFAULTS[key]
+    from .os_support import is_windows
+
+    if is_windows():
+        default = WINDOWS_DEFAULTS.get(key, default)
     value = QgsSettings().value(PREFIX + key, default)
     if isinstance(default, bool):
         if isinstance(value, str):

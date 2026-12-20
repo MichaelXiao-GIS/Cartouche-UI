@@ -1,4 +1,4 @@
-"""Cartouche UI for macOS: a modern, ribbon-based presentation layer for QGIS.
+"""Cartouche UI: a modern, ribbon-based presentation layer for QGIS on macOS and Windows.
 
 UI only. Cartouche never replaces or re-implements a QGIS feature: every ribbon
 button is wired to QGIS's own QAction / QMenu / panel, and everything Cartouche

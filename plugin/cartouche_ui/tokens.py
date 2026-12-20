@@ -205,10 +205,32 @@ class Metrics:
 
 
 METRICS = Metrics()
+# Windows: QGIS's default font is the system's 9 pt Segoe UI at 96 dpi (12 px), and pt
+# sizes are a third larger in pixels than on the Mac (72 dpi). The same pixel sizes as
+# on the Mac, never below the 8 pt QGIS keeps on Windows; the caption row is native
+# (no title row), the rows that hold text a little taller for Segoe UI's line height.
+WIN_METRICS = replace(
+    METRICS,
+    title_row_h=0,
+    traffic_light_inset=0,
+    tab_row_h=30,
+    ribbon_h=102,
+    font_pt_base=9.0,
+    font_pt_small=8.25,
+    font_pt_caption=8.0,
+)
+
+
+def base_metrics() -> Metrics:
+    """The metrics for this system at QGIS's default font size."""
+    from .os_support import is_windows
+
+    return WIN_METRICS if is_windows() else METRICS
 
 
 def font_scale() -> float:
-    """The application font QGIS applied, relative to 13 pt.
+    """The application font QGIS applied, relative to the system's default (13 pt on
+    macOS, 9 pt on Windows).
 
     QGIS 4.4 applies its font size (Settings > Options > General) with
     QApplication::setFont at start-up only ("restart required"), so the live
@@ -222,7 +244,7 @@ def font_scale() -> float:
         size = 0.0
     if size <= 0:
         return 1.0
-    scale = size / Metrics.font_pt_base
+    scale = size / base_metrics().font_pt_base
     if abs(scale - 1.0) < 0.01:
         return 1.0
     return max(0.75, min(1.75, scale))
@@ -230,21 +252,23 @@ def font_scale() -> float:
 
 def current_metrics() -> Metrics:
     """METRICS with text sizes (and the rows that hold text) following QGIS's font size."""
+    base = base_metrics()
     s = font_scale()
     if abs(s - 1.0) < 0.01:
-        return METRICS
+        return base
+    floor = 8.0 if base is WIN_METRICS else 0.0  # QGIS's own minimum on Windows
     return replace(
-        METRICS,
-        tab_row_h=round(METRICS.tab_row_h * s),
-        ribbon_h=round(METRICS.ribbon_h * max(1.0, s)),
-        font_pt_base=round(METRICS.font_pt_base * s, 1),
-        font_pt_small=round(METRICS.font_pt_small * s, 1),
-        font_pt_caption=round(METRICS.font_pt_caption * s, 1),
+        base,
+        tab_row_h=max(base.tab_row_h, round(base.tab_row_h * s)) if floor else round(base.tab_row_h * s),
+        ribbon_h=round(base.ribbon_h * max(1.0, s)),
+        font_pt_base=round(base.font_pt_base * s, 1),
+        font_pt_small=max(floor, round(base.font_pt_small * s, 1)),
+        font_pt_caption=max(floor, round(base.font_pt_caption * s, 1)),
     )
 
 
 def system_is_dark() -> bool:
-    """True when macOS is in Dark appearance (falls back to the palette)."""
+    """True when the system is in Dark appearance (falls back to the palette)."""
     hints = QGuiApplication.styleHints()
     try:
         scheme = hints.colorScheme()
@@ -272,8 +296,25 @@ def qgis_ui_theme() -> str:
         return "default"
 
 
+def windows_contrast_theme() -> bool:
+    """Windows has a Contrast Theme on: forced colours the user chose, which Cartouche
+    must not paint over (Qt then reports HighContrast, or an Unknown colour scheme)."""
+    from .os_support import is_windows
+
+    if not is_windows():
+        return False
+    try:
+        return QGuiApplication.styleHints().accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast
+    except AttributeError:  # Qt < 6.10: under a contrast theme Qt reports no colour scheme
+        pass
+    try:
+        return QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Unknown
+    except AttributeError:
+        return False
+
+
 def high_contrast() -> bool:
-    """macOS Accessibility > Display > Increase contrast."""
+    """macOS Accessibility > Display > Increase contrast (Windows: see windows_contrast_theme)."""
     try:
         hints = QGuiApplication.styleHints().accessibility()
         return hints.contrastPreference() == Qt.ContrastPreference.HighContrast

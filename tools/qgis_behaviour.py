@@ -242,9 +242,13 @@ def s_map_only_back():
 
     flags = win().windowFlags()
     shown_again = [n for n in ribbon_spec.REPLACED_TOOLBARS if (tb := win().findChild(QToolBar, n)) is not None and tb.isVisible()]
+    from cartouche_ui import os_support
+
+    # the unified title bar comes back on macOS; Windows keeps its own title bar throughout
+    title_ok = bool(flags & EXPANDED) if os_support.is_mac() else not (flags & EXPANDED)
     check(
         "map_only_back",
-        plugin().bar.isVisible() and bool(flags & EXPANDED) and not shown_again,
+        plugin().bar.isVisible() and title_ok and not shown_again,
         ribbon_visible=plugin().bar.isVisible(),
         expanded=bool(flags & EXPANDED),
         replaced_toolbars_visible=shown_again,

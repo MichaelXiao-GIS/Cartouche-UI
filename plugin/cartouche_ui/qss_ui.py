@@ -389,6 +389,40 @@ def _scrollbars(p: Palette, scopes) -> str:
 """
 
 
+def menubar(p: Palette, root: str) -> str:
+    """The menu bar of a QGIS main window where it is part of the window (Windows; on
+    macOS it is the system's). It shares the chrome colour with the title bar and the
+    ribbon's tab row; it stays shown and keyboard-driven (Alt, F10) as QGIS has it."""
+    from .os_support import is_windows
+
+    if not is_windows():
+        return ""
+    return f"""
+/* ---------- the menu bar (in the window on Windows) -------------------------- */
+{root} > QMenuBar {{
+    background: {p.chrome};
+    color: {p.text};
+    border: none;
+    padding: 1px 4px;
+}}
+{root} > QMenuBar::item {{
+    background: transparent;
+    padding: 4px 8px;
+    border-radius: 5px;
+}}
+{root} > QMenuBar::item:selected {{
+    background: {p.hover};
+}}
+{root} > QMenuBar::item:pressed {{
+    background: {p.accent_fill};
+    color: {p.on_accent_fill};
+}}
+{root} > QMenuBar::item:disabled {{
+    color: {p.text3};
+}}
+"""
+
+
 def menus(p: Palette, g, scope: str = "") -> str:
     """Pop-up menus, combo pop-ups and tooltips under `scope` ('' = the sheet's owner)."""
     s = f"{scope} " if scope else ""
@@ -1406,7 +1440,7 @@ def designer(p: Palette, m, g, with_fields: bool = True, with_buttons: bool = Tr
     )
     return f"""
 {scope(window(p, m, g, with_boxes=False, with_fields=with_fields, with_buttons=with_buttons), areas)}
-{menus(p, g, DESIGNER)}
+{menus(p, g, DESIGNER)}{menubar(p, DESIGNER)}
 {panels(p, m, g, DESIGNER)}
 {toolbars(p, g, DESIGNER)}
 {statusbar(p, DESIGNER)}

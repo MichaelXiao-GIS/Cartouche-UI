@@ -30,9 +30,10 @@ plugins that style themselves), native dialogs (not Qt widgets), and
 everything while a QGIS UI theme is active.
 """
 
-import sys
 
 from qgis.gui import QgsGui
+
+from . import os_support, winbar
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSlot
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QGuiApplication, QPalette
@@ -210,7 +211,9 @@ class WindowStyler(QObject):
         self._css_processing = css_processing or css
         self._designer_css = designer_css
         self._palette = token_palette(p, p.window)
-        self._fusion = base_style_is_fusion()
+        # QgsAppStyle copies active into inactive colours only on Unix-like systems
+        # (macOS included), not on Windows: repeat it only where QGIS does it
+        self._fusion = base_style_is_fusion() and not os_support.is_windows()
         self._active = True
         QGuiApplication.instance().focusWindowChanged.connect(self._on_focus_window)
         # windows with no parent that never take focus (opened while QGIS is in the
@@ -409,8 +412,10 @@ class WindowStyler(QObject):
 
     @staticmethod
     def _can_tint(w):
-        if sys.platform != "darwin" or not alive(w) or not w.isWindow() or w.windowHandle() is None:
+        if not os_support.supported() or not alive(w) or not w.isWindow() or w.windowHandle() is None:
             return False
+        if os_support.is_windows() and not winbar.available():
+            return False  # Windows 10: no caption colours
         if w.windowType() not in (Qt.WindowType.Dialog, Qt.WindowType.Window):
             return False  # sheets, tool windows, popups: no title bar of their own
         if w.windowFlags() & Qt.WindowType.FramelessWindowHint or w.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground):
@@ -419,6 +424,12 @@ class WindowStyler(QObject):
 
     def _tint(self, w, st):
         if st.tinted or self._p is None or not self._can_tint(w):
+            return
+        if os_support.is_windows():
+            # DWM caption colour: no flag change, no window level to keep; only where the
+            # caption buttons Windows draws will match its lightness (review RW-2)
+            if winbar.frame_matches(self._p.dark) and winbar.set_caption(w, self._tint_color(w), self._p.text):
+                st.bg_set = st.tinted = True
             return
         from . import macos
 
@@ -456,6 +467,11 @@ class WindowStyler(QObject):
     def _untint(self, w, st):
         from . import macos
 
+        if os_support.is_windows():
+            if st.bg_set and alive(w):
+                winbar.reset_caption(w)
+            st.tinted = st.added_hint = st.bg_set = False
+            return
         if st.screen_hook is not None:
             self._untint_hook_only(st)
         if st.added_hint and alive(w):

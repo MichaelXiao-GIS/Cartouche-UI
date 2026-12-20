@@ -2,7 +2,7 @@
 
 from qgis.PyQt.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QVBoxLayout
 
-from . import settings
+from . import os_support, settings
 
 
 class SettingsDialog(QDialog):
@@ -13,7 +13,7 @@ class SettingsDialog(QDialog):
         lay = QVBoxLayout(self)
         intro = QLabel(
             "Cartouche changes how QGIS looks, not what it does: every ribbon button runs QGIS's own command. "
-            "Turning Cartouche off restores the standard QGIS window. Hold Option while QGIS starts to skip Cartouche once."
+            f"Turning Cartouche off restores the standard QGIS window. Hold {os_support.safe_mode_key()} while QGIS starts to skip Cartouche once."
         )
         intro.setWordWrap(True)
         lay.addWidget(intro)
@@ -24,15 +24,19 @@ class SettingsDialog(QDialog):
         form.addRow(self.enabled)
 
         self.appearance = QComboBox()
-        for label, value in (("Follow macOS", "auto"), ("Light", "light"), ("Dark", "dark")):
+        for label, value in ((f"Follow {os_support.name()}", "auto"), ("Light", "light"), ("Dark", "dark")):
             self.appearance.addItem(label, value)
         self.appearance.setCurrentIndex(max(0, self.appearance.findData(settings.get("appearance"))))
         form.addRow("Appearance:", self.appearance)
 
         self.titlebar = QCheckBox("Blend the title bar into the ribbon (macOS unified title bar)")
         self.titlebar.setChecked(settings.get("seamless_titlebar"))
-        form.addRow(self.titlebar)
-        self.search = QCheckBox("Show the QGIS Locator search in the title row")
+        if os_support.is_mac():  # Windows keeps its own title bar, coloured like the ribbon
+            form.addRow(self.titlebar)
+        else:
+            self.titlebar.hide()
+        self.search = QCheckBox("Show the QGIS Locator search in the ribbon's tab row" if os_support.is_windows()
+                                else "Show the QGIS Locator search in the title row")
         self.search.setChecked(settings.get("search_in_titlebar"))
         form.addRow(self.search)
         self.absorb = QCheckBox("Move plugin toolbars into the ribbon's Plugins tab")

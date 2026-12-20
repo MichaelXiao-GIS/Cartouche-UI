@@ -30,7 +30,7 @@ from qgis.PyQt.QtWidgets import (
     QWidgetAction,
 )
 
-from . import customization, diag, macos, ribbon_spec
+from . import customization, diag, macos, os_support, ribbon_spec
 from .tokens import METRICS, current_metrics
 
 _AMP = re.compile(r"&(?!&)")
@@ -622,6 +622,19 @@ class RibbonPage(QScrollArea):
         super().showEvent(event)
         self.fit()
 
+    def wheelEvent(self, event):  # noqa: N802 - Qt override
+        """A page only ever scrolls sideways, and a mouse wheel turns vertically (Qt
+        would hand that to the hidden vertical bar): move the horizontal bar with it.
+        Trackpads, which send horizontal deltas themselves, are left to Qt. Windows only
+        for now (where mouse wheels are the rule)."""
+        d = event.angleDelta()
+        bar = self.horizontalScrollBar()
+        if os_support.is_windows() and d.x() == 0 and d.y() != 0 and bar.maximum() > 0:
+            bar.setValue(bar.value() - d.y() // 2)
+            event.accept()
+            return
+        super().wheelEvent(event)
+
 
 class TitleRow(QWidget):
     """The unified title row: window-button inset, app mark, quick access, search."""
@@ -654,6 +667,10 @@ class TitleRow(QWidget):
         self._title_text = ""
         self._title_on = False
         self._press_pos = None
+        # the row stands in for the title bar (drag, double-click) only on macOS; on
+        # Windows it sits in the tab row under the native title bar (Chrome)
+        self.drag_enabled = os_support.is_mac()
+        self.embedded = False
 
     def set_height(self, height: int):
         self.setFixedHeight(height)
@@ -689,6 +706,36 @@ class TitleRow(QWidget):
     def resizeEvent(self, event):  # noqa: N802 - Qt override
         super().resizeEvent(event)
         self._place_title()
+        if self.embedded:
+            self._fit_quick()
+
+    def embed(self, height: int):
+        """Windows: the row becomes the right part of the tab row (no inset, no title).
+        It never makes the window wider: it takes the room the tabs leave, and its
+        quick-access buttons give way when that room is too small; the actions keep
+        their shortcuts on the row (keep_shortcuts), which stays shown."""
+        self.embedded = True
+        self.drag_enabled = False
+        self.inset.setFixedWidth(0)
+        self._layout.setContentsMargins(0, 0, 4, 0)
+        self.setFixedHeight(height)
+        self.setMinimumWidth(0)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+
+    def _fit_quick(self):
+        buttons = [self.quick.itemAt(i).widget() for i in range(self.quick.count())]
+        buttons = [b for b in buttons if b is not None]
+        if not buttons:
+            return
+        need = 10 + sum(b.sizeHint().width() for b in buttons)
+        for i in range(self.search_slot.count()):
+            w = self.search_slot.itemAt(i).widget()
+            if w is not None:
+                need += w.minimumSizeHint().width()
+        room = self.width() >= need
+        for b in buttons:
+            if b.isVisibleTo(self) != room:
+                b.setVisible(room)
 
     def event(self, event):  # noqa: A003 - Qt override
         result = super().event(event)
@@ -708,7 +755,7 @@ class TitleRow(QWidget):
 
     def mousePressEvent(self, event):  # noqa: N802 - Qt override
         self._trace("press", event)
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and self.drag_enabled:
             self._press_pos = event.globalPosition().toPoint()
             event.accept()
             return
@@ -736,7 +783,7 @@ class TitleRow(QWidget):
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802 - Qt override
         self._trace("doubleclick", event)
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and self.drag_enabled:
             # same choice as System Settings > Desktop & Dock for real title bars
             win = self.window()
             if win.windowState() & (Qt.WindowState.WindowFullScreen | Qt.WindowState.WindowMinimized):
@@ -833,7 +880,16 @@ class Chrome(QWidget):
 
         self._build_quick_access()
         self._build_tabs()
-        tabs.addStretch(1)
+        if os_support.is_windows():
+            # no title row under Windows' own title bar: its quick access (and the
+            # Locator, if moved there) take the room the tabs leave in the tab row
+            v.removeWidget(self.title_row)
+            self.title_row.setParent(self.tab_row)
+            self.title_row.embed(self.metrics.tab_row_h)
+            tabs.addWidget(self.title_row, 1)
+            self.title_row.show()  # setParent hides a widget until it is shown again
+        else:
+            tabs.addStretch(1)
         self.collapse_button = QToolButton(self.tab_row)
         self.collapse_button.setObjectName("CartoucheCollapseButton")
         self.collapse_button.setAutoRaise(True)

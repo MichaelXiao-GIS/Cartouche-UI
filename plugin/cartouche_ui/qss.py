@@ -30,6 +30,7 @@ def build(p: Palette, m=METRICS, root: str = MAIN, themed: bool = False, g=None)
     rs = m.radius_small
     PANELS = qss_ui.panels(p, m, g, root)  # noqa: N806 - template slot
     MENUS = qss_ui.menus(p, g, root)  # noqa: N806 - template slot
+    MENUBAR = qss_ui.menubar(p, root)  # noqa: N806 - template slot (Windows only)
     css = f"""
 /* ---------- the ribbon host ------------------------------------------------ */
 
@@ -296,6 +297,7 @@ def build(p: Palette, m=METRICS, root: str = MAIN, themed: bool = False, g=None)
 
 {MENUS}
 """
+    css += MENUBAR  # Windows only ("" on macOS: the output stays as it was)
     if themed:
         css = css.split(QGIS_AREAS, 1)[0]
     return css
