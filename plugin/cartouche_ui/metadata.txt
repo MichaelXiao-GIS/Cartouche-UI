@@ -4,7 +4,7 @@ qgisMinimumVersion=4.0
 qgisMaximumVersion=4.99
 description=Tabbed ribbons for QGIS on macOS, with Locator search in the title bar and light and dark appearances.
 about=Cartouche UI groups QGIS commands by task in the main window, Print Layout and report designer. The ribbon uses QGIS actions, so it follows tool availability and selection state. Find commands with the Locator, access third-party tools from the Plugins tab and customise how panels, menus and dialogs look. Switch back to the standard interface from the Plugins menu or hold Option during startup to skip Cartouche UI for one session. Tested with QGIS 4.4 on macOS. A separate Windows download is available. Distributed under the GNU GPL version 2 or later, without warranty. See LICENSE.
-version=0.3.2
+version=0.3.3
 license=GPL-2.0-or-later
 copyright=Copyright (C) 2026 Michael Xiao
 author=Michael Xiao
@@ -15,7 +15,8 @@ tracker=https://github.com/MichaelXiao-GIS/Cartouche-UI/issues
 category=Plugins
 tags=ui,ux,theme,macos,ribbon,interface,dark mode
 experimental=True
-changelog=0.3.2 adds a Windows preview alongside the macOS edition. Both packages share the same code. On macOS, the Locator and quick-access buttons stay in the title row by default.
+changelog=0.3.3 stops the main window's ribbon from scrolling up and down. In narrow windows the group names stay readable above the scroll bar, and large buttons in the Print Layout ribbon get their full height.
+  0.3.2 adds a Windows preview alongside the macOS edition. Both packages share the same code. On macOS, the Locator and quick-access buttons stay in the title row by default.
   0.3.1 helps Layer Styling and other docked panels fit narrow spaces. Long drop-downs can shrink and button rows can stack. Docked Processing forms keep their yellow warnings. Switching icons preserves disabled snapping buttons, and Processing help is easier to read in dark mode.
   0.3.0 updates dialog controls with rounded drop-downs, text fields and spin boxes, clearer file and options buttons, and grey backgrounds behind grouped settings. Processing forms keep QGIS's native input styling so invalid values remain highlighted.
   0.2.1 improves macOS title bars for dialogs and layout designers, preserves the stacking order of modal dialogs and fixes hover and selection highlights in narrow sidebars, including when Modern icons is off.

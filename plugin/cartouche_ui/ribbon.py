@@ -9,7 +9,7 @@ ribbon button is exactly the same as clicking the original toolbar button.
 import re
 
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal, pyqtSlot
 from qgis.PyQt.QtGui import QAction, QIcon
 from qgis.PyQt.QtWidgets import (
     QApplication,
@@ -34,6 +34,10 @@ from . import customization, diag, macos, os_support, ribbon_spec
 from .tokens import METRICS, current_metrics
 
 _AMP = re.compile(r"&(?!&)")
+
+# px below a ribbon page for its slim horizontal scroll bar (qss: 6 px), so that in a
+# narrow window the bar never covers the group captions
+SCROLL_BAND = 7
 
 
 def clean_label(text: str) -> str:
@@ -372,6 +376,9 @@ class RibbonGroup(QWidget):
         self.caption = QLabel(title)
         self.caption.setObjectName("CartoucheGroupCaption")
         self.caption.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom)
+        # a padded label would add half an "x" of indent under the text (and again to its
+        # height), which made every page 4 px taller than the ribbon
+        self.caption.setIndent(0)
         outer.addWidget(self.caption)
         self._column = None
         self._column_count = 0
@@ -529,11 +536,20 @@ def _vline(parent):
 
 
 class RibbonPage(QScrollArea):
+    """One tab's groups. In a window too narrow for them the page scrolls sideways; it
+    never scrolls up or down (see _hold_height)."""
+
+    fitted = pyqtSignal()
+
     def __init__(self, tab_id: str, parent=None):
         # before super().__init__/setWidget: QScrollArea calls eventFilter from there
         self.groups = []
         self._seps = []
         self._fitting = False
+        self.content_h = 0  # the height the content keeps (the chrome sets it); 0: the page's
+        self.need_h = 0  # the height the content asked for when last shown
+        self.tight_w = 0  # the width it needs with every group compact
+        self._overflowed = False  # the page was too narrow even for that, when last fitted
         super().__init__(parent)
         self.tab_id = tab_id
         self.setObjectName("CartouchePage")
@@ -548,6 +564,7 @@ class RibbonPage(QScrollArea):
         self._layout.setSpacing(4)
         self._layout.addStretch(1)
         self.setWidget(inner)
+        self.horizontalScrollBar().rangeChanged.connect(self._range_changed)
 
     def add_group(self, group: RibbonGroup):
         sep = _vline(self.widget())
@@ -604,19 +621,50 @@ class RibbonPage(QScrollArea):
                 return inner.layout().sizeHint().width()
 
             for g in groups:
-                g.set_compact(False)
-            for g in reversed(groups):
-                if needed() <= avail:
-                    break
-                if not g.isHidden() and g.can_compact():
-                    g.set_compact(True)
+                g.set_compact(g.can_compact())
+            self.tight_w = needed()
+            self._overflowed = self.tight_w > avail
+            if not self._overflowed:
+                for g in groups:
+                    g.set_compact(False)
+                for g in reversed(groups):
+                    if needed() <= avail:
+                        break
+                    if not g.isHidden() and g.can_compact():
+                        g.set_compact(True)
         finally:
             self._fitting = False
+        self.fitted.emit()
+
+    @pyqtSlot(int, int)
+    def _range_changed(self, _low, high):
+        """The scroll bar came or went without a new width: buttons were added, removed,
+        shown or hidden (a plugin's toolbar, say). Fit the page to what it holds now."""
+        if (high > 0) != self._overflowed and not self._fitting and self.isVisible():
+            QTimer.singleShot(0, self._resync)
+
+    def set_content_height(self, height: int):
+        if height != self.content_h:
+            self.content_h = height
+            self._hold_height()
+
+    def _hold_height(self):
+        """Hold the content to the page's height, so there is nothing to scroll to above
+        or below it. (Qt gives the content at least the height it asks for, and turning
+        the vertical bar off only hides the bar: a trackpad still moved the ribbon.)"""
+        inner, h = self.widget(), self.viewport().height()
+        if self.content_h:
+            h = min(h, self.content_h)
+        if inner is not None and h > 0:
+            inner.setMaximumHeight(h)
 
     def resizeEvent(self, event):  # noqa: N802 - Qt override
-        super().resizeEvent(event)
+        # before Qt sizes the content and its scroll range: otherwise the scroll bar
+        # would show for a moment whenever a group is about to turn compact
+        self._hold_height()
         if event.oldSize().width() != event.size().width():
             self.fit()
+        super().resizeEvent(event)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
@@ -828,6 +876,7 @@ class Chrome(QWidget):
     """Title row + tab row + ribbon pages. Hosted in a QToolBar at the top."""
 
     collapsedChanged = pyqtSignal(bool)
+    keep_band = False  # room for the horizontal scroll bar at every width
 
     def __init__(self, iface, icons, parent=None):
         super().__init__(parent)
@@ -940,6 +989,11 @@ class Chrome(QWidget):
             mirror.set_exclude(covered)
 
     def _build_tab_pages(self):
+        # once the event loop is idle: the pages' size hints have settled by then
+        self._height_timer = QTimer(self)
+        self._height_timer.setSingleShot(True)
+        self._height_timer.setInterval(0)
+        self._height_timer.timeout.connect(self._fit_height)
         for tab in self._tabs():
             page = RibbonPage(tab["id"], self.stack)
             for gspec in tab["groups"]:
@@ -951,6 +1005,8 @@ class Chrome(QWidget):
                 continue
             self.stack.addWidget(page)
             self.pages[tab["id"]] = page
+            page.set_content_height(self.metrics.ribbon_h)
+            page.fitted.connect(self._height_timer.start)
             btn = QToolButton(self.tab_row)
             btn.setObjectName("CartoucheTab")
             btn.setText(tab["title"])
@@ -1104,6 +1160,28 @@ class Chrome(QWidget):
             self.set_collapsed(not self._collapsed)
             return True
         return False
+
+    @pyqtSlot()
+    def _fit_height(self):
+        """Follow the page just fitted (the ribbon's height never depends on which tab is
+        in front, only on the window's width and on the pages seen so far)."""
+        page = self.stack.currentWidget()
+        if not isinstance(page, RibbonPage) or not page.isVisible():
+            return  # collapsed: the next page shown reports again
+        page.need_h = page.widget().minimumSizeHint().height()
+        self._apply_height()
+
+    def _apply_height(self):
+        """The ribbon's height: what the metrics say, more only if a font needs it, plus
+        a band for the horizontal scroll bar while a page is too wide for the window."""
+        pages = [p for p in self.pages.values() if alive(p)]
+        content = max([self.metrics.ribbon_h] + [p.need_h for p in pages])
+        band = self.keep_band or any(p.tight_w > self.stack.width() for p in pages)
+        for p in pages:
+            p.set_content_height(content)
+        height = content + (SCROLL_BAND if band else 0)
+        if height != self.stack.maximumHeight():
+            self.stack.setFixedHeight(height)
 
     def _show_page(self, page):
         self.stack.setCurrentWidget(page)

@@ -22,7 +22,7 @@ import traceback
 from qgis.core import Qgis, QgsLayoutItemRegistry, QgsMessageLog
 from qgis.gui import QgsGui
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer
+from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSlot
 from qgis.PyQt.QtGui import QAction, QIcon, QKeySequence, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
@@ -41,7 +41,7 @@ from qgis.PyQt.QtWidgets import (
 from . import designer_spec as spec
 from . import diag, iconswap, qss, settings
 from .qss_ui import DESIGNER
-from .ribbon import Chrome, QuickButton, Resolver, RibbonButton, ToolsButton, _ActionWatcher, alive
+from .ribbon import SCROLL_BAND, Chrome, QuickButton, Resolver, RibbonButton, ToolsButton, _ActionWatcher, alive
 from .tokens import current_metrics
 
 TAG = "Cartouche UI"
@@ -50,9 +50,6 @@ BAR_NAME = "CartoucheDesignerRibbon"
 # a designer from about 412 px without growing it (edge probe p3); QGIS's default size
 # for a new profile (about 537 px) gets the expanded ribbon.
 SHORT_WINDOW = 480
-# px below each ribbon page for its slim horizontal scroll bar (qss: 6 px), so that in
-# a narrow designer the bar never covers the group captions
-SCROLL_BAND = 7
 
 
 def _log(message, level=Qgis.MessageLevel.Info):
@@ -312,6 +309,8 @@ class DesignerChrome(Chrome):
     """The ribbon of one designer: pill, tabs, quick access in the tab row, pages.
     No title row: the designer keeps its native title bar."""
 
+    keep_band = True  # designers are often narrow: the band is always there
+
     def __init__(self, designer, icons, kind: str, parent=None):
         QWidget.__init__(self, parent)
         self.setObjectName("CartoucheChrome")
@@ -357,7 +356,7 @@ class DesignerChrome(Chrome):
 
         self.stack = QStackedWidget(self)
         self.stack.setObjectName("CartoucheRibbon")
-        self.stack.setFixedHeight(self.metrics.ribbon_h)
+        self.stack.setFixedHeight(self.metrics.ribbon_h + SCROLL_BAND)
         v.addWidget(self.tab_row)
         v.addWidget(self.stack)
         self.bottom_rule = QFrame(self)
@@ -366,10 +365,6 @@ class DesignerChrome(Chrome):
         v.addWidget(self.bottom_rule)
 
         self._build_tabs()
-        self.stack.setFixedHeight(self.metrics.ribbon_h + SCROLL_BAND)
-        for page in self.pages.values():
-            if page.widget() is not None:
-                page.widget().setMaximumHeight(self.metrics.ribbon_h)  # keeps its height; the band stays free
         tabs.addStretch(1)
         self._build_quick_access(tabs)
         self.collapse_button = QToolButton(self.tab_row)
@@ -384,6 +379,18 @@ class DesignerChrome(Chrome):
         if first is not None:
             first.setChecked(True)
         self.tab_row.installEventFilter(self)
+
+    def settle_height(self):
+        """The ribbon's height for every tab, once, before it is shown. After that it stays:
+        a change of height moves the panels, and the designer's layout is handed back to
+        QGIS exactly only if nothing moved after it settled (DesignerLayoutKeeper)."""
+        for page in self.pages.values():
+            page.need_h = page.widget().minimumSizeHint().height()
+        self._apply_height()
+
+    @pyqtSlot()
+    def _fit_height(self):
+        pass  # see settle_height
 
     # ---- a narrow designer -------------------------------------------------------
     def eventFilter(self, obj, event):  # noqa: N802 - Qt override
@@ -475,7 +482,7 @@ class DesignerChrome(Chrome):
             standin = AtlasPageStandIn(combo, atlas, group)
             host = QWidget(group)
             lay = QVBoxLayout(host)
-            lay.setContentsMargins(0, 2, 0, 2)
+            lay.setContentsMargins(0, 1, 0, 1)  # with two buttons above it, as tall as a large button
             lay.addWidget(standin)
             host.setObjectName("CartoucheSmallButton")  # sized like a small button
             group.add(host, "small")
@@ -603,6 +610,7 @@ class _DesignerRibbon:
                 bar.setParent(None)
                 bar.deleteLater()
 
+        chrome.settle_height()
         self._hide_toolbars(kind)  # before the bar shows, for the same reason
         self._watch_undo()
         # Undone in reverse: the preferences first, then the ribbon goes, and only then

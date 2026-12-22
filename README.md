@@ -2,14 +2,16 @@
 
 Cartouche UI organises QGIS 4 tools into tabbed ribbons for mapping, print layouts and reports. It uses the original QGIS commands, so buttons follow the selection and editing state of your project.
 
-## Download 0.3.2
+## Download 0.3.3
+
+**New in 0.3.3** — The ribbon stays in place when you scroll. In narrow windows, you can still scroll sideways without covering the group names. Large buttons in Print Layout now have room for their full labels.
 
 | Platform | Installable ZIP | Test status |
 | --- | --- | --- |
-| macOS | **[Download for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.3.2/cartouche_ui-0.3.2-macos.zip)** | Beta tested with QGIS 4.4.0 and Qt 6.11.3 on Apple silicon, macOS 27.3 |
-| Windows 10 and 11 | **[Download for Windows](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.3.2/cartouche_ui-0.3.2-windows.zip)** | Experimental preview for QGIS 4.4. Tested with Windows settings and APIs simulated on macOS. Native Windows testing is still pending. |
+| macOS | **[Download for macOS](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.3.3/cartouche_ui-0.3.3-macos.zip)** | Beta tested with QGIS 4.4.0 and Qt 6.11.3 on Apple silicon, macOS 27.3 |
+| Windows 10 and 11 | **[Download for Windows](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/download/v0.3.3/cartouche_ui-0.3.3-windows.zip)** | Experimental preview for QGIS 4.4. Tested with Windows settings and APIs simulated on macOS. Native Windows testing is still pending. |
 
-[Release notes and SHA-256 checksums](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.3.2) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
+[Release notes and SHA-256 checksums](https://github.com/MichaelXiao-GIS/Cartouche-UI/releases/tag/v0.3.3) · [Report an issue](https://github.com/MichaelXiao-GIS/Cartouche-UI/issues)
 
 ![Cartouche UI in QGIS on macOS with the Analysis tab selected, a world map and the Processing Toolbox open](assets/analysis.png)
 
@@ -26,7 +28,7 @@ On macOS, keep the QGIS application style set to **Fusion**. The macOS widget st
 ## Find tools on each platform
 
 - **macOS** puts New, Open, Save, Undo and Redo in the title row alongside the QGIS Locator (⌘K).
-- **Windows** keeps the native window frame and menu bar. Quick-access buttons sit beside the ribbon tabs. The Locator (Ctrl+K) stays in the status bar by default and can move to the tab row in Settings. Scroll the mouse wheel over a wide ribbon to reach more tools. On Windows 11, the title bar can match the ribbon colour. Windows 10 keeps the system title bar.
+- **Windows** keeps the native window frame and menu bar. Quick-access buttons sit beside the ribbon tabs. The Locator (Ctrl+K) stays in the status bar by default and can move to the tab row in Settings. Scroll the mouse wheel over a wide ribbon to reach more tools. On Windows 11, the title bar can match the ribbon colour when the window controls remain legible. Windows 10 keeps the system title bar.
 
 ## Using Cartouche UI
 
@@ -57,6 +59,14 @@ python3 tools/package.py --edition windows
 The build checks Python syntax, metadata and icon references, then writes each ZIP and its SHA-256 checksum to `dist/`. Add `--check` to validate without writing a ZIP. Both packages use the same [plugin source](plugin/cartouche_ui/) and differ only in their platform metadata.
 
 On macOS with QGIS installed, run `tools/qpy.sh -m unittest -v tools/winemu/test_winbar.py` to test Windows title bar handling with simulated system calls.
+
+To check the ribbon on macOS, install the built ZIP in an isolated QGIS profile and run the following commands from the repository root. Each of the first two commands opens QGIS and closes it when the check finishes.
+
+```sh
+PROFILE=cartouche-ribbon-test tools/run_qgis.sh zip install "$PWD/dist/cartouche_ui-0.3.3-macos.zip"
+PROFILE=cartouche-ribbon-test tools/run_qgis.sh ribbon scroll
+python3 tools/ribbon_summary.py screenshots/scroll.ribbon.json
+```
 
 ## Licence
 

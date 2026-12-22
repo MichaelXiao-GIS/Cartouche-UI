@@ -158,13 +158,17 @@ def build(meta, rels, ed):
                 continue
             with open(os.path.join(SRC, rel), "rb") as fh:
                 zf.writestr(info, fh.read())
-    if os.path.exists(path) and "--force" not in sys.argv[1:]:
-        with open(path, "rb") as a, open(tmp, "rb") as b:
+    # a delivered build keeps its name: here, or prepared for a GitHub release
+    released = os.path.join(DIST, "github", f"v{meta['version']}", os.path.basename(path))
+    for taken in (path, released):
+        if not os.path.exists(taken) or "--force" in sys.argv[1:]:
+            continue
+        with open(taken, "rb") as a, open(tmp, "rb") as b:
             same = a.read() == b.read()
         if not same:
             os.remove(tmp)
-            fail(f"{os.path.relpath(path, ROOT)} exists with other content: bump the version in metadata.txt "
-                 "(a delivered build keeps its name), or pass --force to replace it")
+            fail(f"{os.path.relpath(taken, ROOT)} exists with other content: bump the version in metadata.txt, "
+                 "or pass --force to build it anyway")
     os.replace(tmp, path)
     with open(path, "rb") as fh:
         digest = hashlib.sha256(fh.read()).hexdigest()

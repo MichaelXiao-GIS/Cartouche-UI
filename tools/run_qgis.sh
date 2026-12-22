@@ -7,6 +7,7 @@
 #   tools/run_qgis.sh behave <label>                          # review-fix behaviour test (Cartouche on)
 #   tools/run_qgis.sh windows <label>                         # capture dialogs, Processing, menus (Cartouche on)
 #   tools/run_qgis.sh docks <label> [width]                   # docked panels: fit, cues, on/off (stock first)
+#   tools/run_qgis.sh ribbon <label>                          # ribbon pages never scroll up/down (main + designer)
 #   tools/run_qgis.sh designer <label>                        # build a layout, open the layout designer, dump + capture
 #   tools/run_qgis.sh open                                    # interactive session
 #
@@ -19,6 +20,7 @@ EXE="$QGIS_APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecut
 PROFILES="$ROOT/test-profiles"
 PROFILE="${PROFILE:-cartouche-dev}"
 mkdir -p "$PROFILES" "$ROOT/screenshots"
+export CARTOUCHE_TOOLS="$ROOT/tools"  # --code scripts have no __file__
 
 mode="${1:-open}"; shift || true
 case "$mode" in
@@ -40,6 +42,12 @@ case "$mode" in
     python3 "$ROOT/tools/set_profile_value.py" "$PROFILES/profiles/$PROFILE/qgis.org/QGIS4.ini" cartouche_ui enabled false
     exec "$EXE" --profiles-path "$PROFILES" --profile "$PROFILE" --nologo --noversioncheck ${=QGIS_ARGS:-} \
       --code "$ROOT/tools/qgis_docks.py" --py-args "$ROOT/screenshots" "$label" "$@" --
+    ;;
+  ribbon)
+    label="${1:-ribbon}"; shift || true
+    python3 "$ROOT/tools/set_profile_value.py" "$PROFILES/profiles/$PROFILE/qgis.org/QGIS4.ini" cartouche_ui enabled true
+    exec "$EXE" --profiles-path "$PROFILES" --profile "$PROFILE" --nologo --noversioncheck ${=QGIS_ARGS:-} \
+      --code "$ROOT/tools/qgis_ribbon_scroll.py" --py-args "$ROOT/screenshots" "$label" "$@" --
     ;;
   behave)
     label="${1:-behave}"; shift || true
